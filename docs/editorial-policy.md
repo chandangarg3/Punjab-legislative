@@ -1,0 +1,2 @@
+# Editorial policy
+Publish factual legislative records, not judgments of representatives. Identify source edition, sitting date, PDF page and coverage. Distinguish government statements from independently verified facts, translations from original text, and missing data from zero. No political ratings, promise tracking or causal claims at launch. Publish corrections with date, affected record and reason. Apply identical inclusion criteria across parties. Human approval and documented reuse permission are required before publication.
