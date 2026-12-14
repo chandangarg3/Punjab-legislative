@@ -1,0 +1,2 @@
+# Coverage register
+Initial scope: 16th Assembly. No complete sitting cohort has yet been verified for publication. The source registry contains discovery leads, not a complete inventory. The 9 March 2026 debate is an extraction-format pilot. Do not infer legislative participation or trends from an empty or partial dataset. Document dates, question types, missing records and reconciliation against bulletin totals before reporting aggregate counts.
