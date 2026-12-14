@@ -1,0 +1,21 @@
+[
+  {
+    "id": "neva-punjab",
+    "url": "https://www.pvs.neva.gov.in/",
+    "kind": "portal",
+    "reuse_status": "unknown"
+  },
+  {
+    "id": "assembly-punjab",
+    "url": "https://punjabassembly.gov.in/",
+    "kind": "portal",
+    "reuse_status": "unknown"
+  },
+  {
+    "id": "pilot-2026-03-09",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/09ac512e-399d-48fe-85b1-0f96ff705964.pdf",
+    "kind": "unedited_debate",
+    "sitting_date": "2026-03-09",
+    "reuse_status": "unknown"
+  }
+]
