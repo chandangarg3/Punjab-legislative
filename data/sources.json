@@ -17,5 +17,21 @@
     "kind": "unedited_debate",
     "sitting_date": "2026-03-09",
     "reuse_status": "unknown"
+  },
+  {
+    "id": "bulletin-2026-03-08",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/33c6bb81-5781-433e-a0ea-52445b83773b.pdf",
+    "kind": "debate_with_bulletin",
+    "sitting_date": "2026-03-08",
+    "bulletin_pdf_page": 115,
+    "reuse_status": "unknown"
+  },
+  {
+    "id": "bulletin-2026-03-16",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/be0f6439-602e-4ce1-b000-bb0040dcb2dc.pdf",
+    "kind": "debate_with_bulletin",
+    "sitting_date": "2026-03-16",
+    "bulletin_pdf_page": 125,
+    "reuse_status": "unknown"
   }
 ]
