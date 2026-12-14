@@ -1,0 +1,2 @@
+# Local review template
+Use a private copy per record. Record: candidate ID; source SHA-256; URL; PDF page; printed page; edition; sitting date; question number/type; member and department as printed; original question and answer; translation; matching evidence; discrepancies; reviewer; review date; time spent; reuse decision and evidence; publication approval. Unknown fields remain null. Never commit unverified review records to this public repository.
