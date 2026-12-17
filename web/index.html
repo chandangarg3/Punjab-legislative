@@ -1,26 +1,91 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Punjab Legislative | Explore the Assembly</title>
-<style>
-:root{--ink:#1d302b;--muted:#64736b;--paper:#f5f6f1;--line:#dce2d8;--green:#174d3e;--gold:#b68c48}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,sans-serif}button,input,select{font:inherit}a{color:var(--green)}.wrap{width:min(1160px,calc(100% - 40px));margin:auto}header{background:white;border-bottom:1px solid var(--line)}.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;flex-wrap:wrap;padding:12px 0}.brand{font-family:Georgia,serif;font-weight:bold;font-size:23px;letter-spacing:-.6px;text-decoration:none}.brand small{display:block;font:10px system-ui;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}nav{display:flex;gap:20px;flex-wrap:wrap}nav a{font-size:13px;text-decoration:none;font-weight:600}.hero{background:var(--green);color:#fff;padding:56px 0 64px}.hero .wrap{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:700;color:inherit}.hero h1{font:normal clamp(38px,6vw,66px)/1.04 Georgia,serif;letter-spacing:-2px;margin:16px 0}.hero p{color:#d3e3d9;max-width:580px;font-size:17px}.hero a{display:inline-block;background:#f3e8ce;color:#243d32;padding:12px 20px;border-radius:5px;text-decoration:none;font-weight:700}.hero-note{border:1px solid #729485;padding:25px;border-radius:8px}.hero-note h2{font:24px Georgia;margin:8px 0}.hero-note p{font-size:14px;margin:8px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:-22px auto 38px;position:relative}.stat{background:white;padding:22px}.stat strong{display:block;font:32px Georgia;color:var(--green)}.stat span{font-size:13px;color:var(--muted)}section{scroll-margin-top:20px;margin-bottom:42px}.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}h2{font:normal 30px Georgia,serif;letter-spacing:-.5px;margin:5px 0}h3{font-size:16px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:8px;padding:22px}.search{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}label{display:block;font-weight:600;font-size:12px}input,select{display:block;width:100%;border:1px solid #becbc0;background:white;border-radius:5px;padding:12px;margin-top:6px;color:var(--ink)}button{background:white;color:var(--green);border:1px solid #a9b9ae;border-radius:5px;padding:9px 13px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d1a34f;outline-offset:3px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}.empty{text-align:center;padding:36px 16px;border-top:1px solid var(--line);margin-top:14px}.empty b{display:block;font:22px Georgia;margin-bottom:8px}.empty p{max-width:440px;margin:8px auto;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:white;border:1px solid var(--line);padding:20px;border-radius:8px}.card p{font-size:14px;color:var(--muted)}.tag{display:inline-block;background:#edf2eb;color:var(--green);font-size:11px;padding:4px 8px;border-radius:4px}.record{padding:18px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}.record h3{margin-top:8px}.bar{display:flex;gap:12px;align-items:center;margin:10px 0}.track{flex:1;background:#eaf0e9;height:10px;border-radius:3px;overflow:hidden}.fill{height:100%;background:var(--green)}footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px}#loadnote{font-size:12px;color:var(--muted)}@media(max-width:700px){.wrap{width:calc(100% - 28px)}.hero{padding:34px 0 50px}.hero .wrap{grid-template-columns:1fr;gap:18px}.hero-note{padding:18px}.search,.cards{grid-template-columns:1fr}.stat{padding:13px 9px}.stat strong{font-size:25px}.stat span{font-size:11px}.nav{gap:10px}nav{gap:12px}.panel{padding:16px}}
-</style></head><body>
-<header><div class="wrap nav"><a class="brand" href="#top">Punjab Legislative<small>Independent legislative data</small></a><nav aria-label="Primary"><a href="#explore">Questions</a><a href="#insights">Insights</a><a href="sittings.html">Sitting statistics</a><a href="#sources">Sources</a><a href="#method">Methodology</a></nav></div></header>
-<main id="top"><div class="hero"><div class="wrap"><div><span class="eyebrow">Punjab Vidhan Sabha · 16th Assembly</span><h1>Explore the questions.<br>Understand the issues.</h1><p>An independent, searchable resource for legislative questions, government answers and public policy research in Punjab.</p><a href="#explore">Explore the repository →</a></div><aside class="hero-note"><span class="eyebrow">Development preview</span><h2>Evidence first.</h2><p>Every published record will link to its original source. Coverage will expand as records are reviewed and reuse permissions are established.</p><p>Not an official government website.</p></aside></div></div>
-<div class="wrap"><div class="stats" aria-label="Repository coverage"><div class="stat"><strong id="count">—</strong><span>Published questions</span></div><div class="stat"><strong id="answers">—</strong><span>Answers in dataset</span></div><div class="stat"><strong id="dates">—</strong><span>Sitting dates represented</span></div></div>
-<section id="explore"><div class="heading"><div><span class="eyebrow">01 / Repository</span><h2>Questions &amp; answers</h2><div class="muted">Search verified records in the published dataset.</div></div><button id="csv" disabled>Download filtered CSV</button></div><div class="panel"><div class="search"><label>Search<input id="q" type="search" placeholder="Question, answer, member or topic"></label><label>Question type<select id="type"><option value="">All types</option><option value="starred">Starred</option><option value="unstarred">Unstarred</option></select></label><label>Sitting year<select id="year"><option value="">All years</option></select></label></div><div class="toolbar"><span id="status" role="status" class="muted">Loading repository…</span><button id="reset">Clear filters</button></div><div id="results"></div></div></section>
-<section id="insights"><div class="heading"><div><span class="eyebrow">02 / Descriptive analytics</span><h2>Legislative insights</h2><div class="muted">Statistics describe the published collection, not the entire Assembly.</div></div></div><div class="cards"><div class="card"><span class="tag">Question types</span><h3 style="margin-top:14px">Starred vs unstarred</h3><div id="types" class="muted">Awaiting verified data.</div></div><div class="card"><span class="tag">Time series</span><h3 style="margin-top:14px">Questions by sitting year</h3><div id="years" class="muted">Awaiting verified data.</div></div><div class="card"><span class="tag">Coverage</span><h3 style="margin-top:14px">Interpretation matters</h3><p>Question counts do not measure representative performance or the severity of public issues. Missing records are not zero activity.</p></div></div></section>
-<section id="sources"><div class="heading"><div><span class="eyebrow">03 / Source directory</span><h2>Original records</h2><div class="muted">Official discovery links; reuse and completeness have not yet been established.</div></div></div><div class="cards"><div class="card"><span class="tag">Official portal</span><h3 style="margin-top:12px">Punjab Vidhan Sabha · NeVA</h3><p>Legislative documents and notices.</p><a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener">Open portal ↗</a></div><div class="card"><span class="tag">Official portal</span><h3 style="margin-top:12px">Punjab Legislative Assembly</h3><p>House business and institutional records.</p><a href="https://punjabassembly.gov.in/" target="_blank" rel="noopener">Open portal ↗</a></div><div class="card"><span class="tag">Extraction pilot</span><h3 style="margin-top:12px">9 March 2026 proceedings</h3><p>Unedited debate selected for extraction testing, not published question data.</p><a href="https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/09ac512e-399d-48fe-85b1-0f96ff705964.pdf" target="_blank" rel="noopener">Original document ↗</a></div></div></section>
-<section id="method"><div class="panel"><span class="eyebrow">04 / Research standards</span><h2>Built to be verifiable</h2><p>Original source links, page references, human review and documented reuse permissions are required for publication. Government statements are attributed; they are not independently verified outcomes. No political ratings or promise tracking.</p><a href="https://github.com/chandangarg3/Punjab-legislative/blob/main/docs/editorial-policy.md">Editorial policy</a> · <a href="https://github.com/chandangarg3/Punjab-legislative/blob/main/docs/coverage.md">Coverage register</a></div></section>
-</div></main><footer><div class="wrap">Punjab Legislative · Independent research project <div id="loadnote"></div><a href="https://github.com/chandangarg3/Punjab-legislative">Project repository</a></div></footer>
-<script>
-'use strict';const $=id=>document.getElementById(id);let rows=[],filtered=[],ready=false;
-const safeSource=s=>{try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}};
-const accepted=r=>r&&r.review_status==='verified'&&r.reuse_status==='permitted'&&typeof r.question_text==='string'&&typeof r.sitting_date==='string'&&safeSource(r.source_url);
-const text=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e};
-function groups(field){const m=new Map();for(const r of rows){const k=field(r);m.set(k,(m.get(k)||0)+1)}return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
-function bars(id,groups){const box=$(id);box.replaceChildren();if(!rows.length){box.textContent='Awaiting verified data.';return}for(const [name,n] of groups){const line=text('div','','bar'),track=text('div','','track'),fill=text('div','','fill');fill.style.width=(100*n/rows.length)+'%';track.append(fill);line.append(text('span',name),track,text('b',String(n)));box.append(line)}}
-function render(){if(!ready)return;const term=$('q').value.trim().toLocaleLowerCase(),type=$('type').value,year=$('year').value;filtered=rows.filter(r=>(!type||r.question_type===type)&&(!year||r.sitting_date.startsWith(year))&&[r.question_text,r.answer_text,r.question_number,r.member,r.department,r.topic].map(x=>x??'').join(' ').toLocaleLowerCase().includes(term));$('status').textContent=rows.length?filtered.length+' of '+rows.length+' published records':'No verified records published yet';$('csv').disabled=!filtered.length;const box=$('results');box.replaceChildren();if(!filtered.length){const div=text('div','','empty');div.append(text('b',rows.length?'No matching records':'The archive is being prepared'),text('p',rows.length?'Try clearing your filters.':'The interface is ready for reviewed records. We have not inserted fabricated legislative data.'));box.append(div);return}for(const r of filtered){const a=text('article','','record');a.append(text('div',[r.sitting_date,r.question_type,'Question '+r.question_number].join(' · '),'muted'),text('h3',r.question_text),text('p',r.answer_text??'Answer not available in this dataset.'));const link=text('a','Original source · PDF page '+r.source_page);link.href=safeSource(r.source_url);link.target='_blank';link.rel='noopener';a.append(link);box.append(a)}}
-function init(data){if(!Array.isArray(data))throw Error('Invalid dataset');rows=data.filter(accepted);ready=true;$('count').textContent=rows.length;$('answers').textContent=rows.filter(r=>typeof r.answer_text==='string'&&r.answer_text.trim()).length;$('dates').textContent=new Set(rows.map(r=>r.sitting_date)).size;const years=groups(r=>r.sitting_date.slice(0,4));for(const [y] of years){const o=text('option',y);o.value=y;$('year').append(o)}bars('years',years);bars('types',groups(r=>String(r.question_type)));render()}
-for(const id of ['q','type','year'])$(id).addEventListener(id==='q'?'input':'change',render);$('reset').onclick=()=>{for(const id of ['q','type','year'])$(id).value='';render()};
-$('csv').onclick=()=>{const fields=['id','assembly','sitting_date','question_number','question_type','question_text','answer_text','source_url','source_page'];const cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};const csv=[fields.join(','),...filtered.map(r=>fields.map(k=>cell(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='punjab-legislative-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-if(location.protocol==='file:'){$('loadnote').textContent='Offline preview: empty development snapshot.';init([])}else{fetch('../data/questions.json').then(r=>{if(!r.ok)throw Error('Dataset unavailable');return r.json()}).then(init).catch(()=>{$('status').textContent='Dataset unavailable. Reload or check deployment configuration.';$('loadnote').textContent='Data load failed; counts unavailable.'})}
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore original Punjab Vidhan Sabha documents by sitting and topic. Follow questions, find government replies and save page citations.">
+  <title>Source library · Punjab Legislative</title>
+  <link rel="stylesheet" href="library.css">
+  <script src="library.js" defer></script>
+</head>
+<body>
+  <a href="#library" class="skip" data-t="skip">Skip to records</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html" lang="en"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 12 12 9 15 2 25 1 29 9 39 12v4H3ZM5 18h5v14H5zm9 0h5v14h-5zm9 0h5v14h-5zm9 0h5v14h-5zM1 34h40v3H1Z" fill="currentColor"/><path d="M14 10h14" stroke="white" stroke-width="1.5"/></svg>Punjab Legislative</a>
+      <nav aria-label="Primary">
+        <a aria-current="page" href="index.html" data-t="library">Source library</a>
+        <a href="questions.html" data-t="questions">Questions</a>
+        <a href="sittings.html" data-t="statistics">Sitting statistics</a>
+        <a href="#method" data-t="method">Methodology</a>
+      </nav>
+      <button id="language" lang="pa"><span data-icon="globe"></span><span id="switch">ਪੰਜਾਬੀ</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="masthead">
+      <div class="wrap banner">
+        <div class="intro">
+          <div class="kicker" data-t="assembly">16th Punjab Vidhan Sabha</div>
+          <h1 data-t="title">Assembly records</h1>
+          <p data-t="lead">Explore questions, government replies and bulletins from selected sittings of the Punjab Legislative Assembly.</p>
+        </div>
+        <img src="assembly.svg" alt="" width="640" height="294">
+      </div>
+    </div>
+    <div class="wrap" id="library">
+      <div class="tools" role="search">
+        <label class="search"><span data-icon="search"></span><input type="search" id="query" data-label="search" autocomplete="off" placeholder="Search dates, topics or sections"></label>
+        <label class="select"><span data-icon="calendar"></span><select id="year" data-label="years"></select><span data-icon="down"></span></label>
+        <label class="select"><span data-icon="filter"></span><select id="section" data-label="sections"></select><span data-icon="down"></span></label>
+        <button id="saved" aria-pressed="false"><span data-icon="bookmark"></span><span data-t="saved">Saved</span> <span id="savedCount">0</span></button>
+      </div>
+      <div class="columns">
+        <section class="catalog" aria-labelledby="resultsTitle">
+          <div class="heading">
+            <h2 id="resultsTitle" data-t="results">Sitting documents</h2>
+            <span id="count" role="status"></span>
+            <button id="clear" hidden data-t="reset">Clear filters</button>
+          </div>
+          <div id="prompt" hidden></div>
+          <div id="list"><noscript>Enable JavaScript to browse the library, or <a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener">visit Punjab NeVA</a>.</noscript></div>
+        </section>
+        <aside>
+          <h2 data-t="topics">Explore by topic</h2>
+          <div id="topics"></div>
+          <p class="hint" data-t="topicHint">Topic links point to selected pages. They do not measure how often an issue was raised.</p>
+          <section class="note">
+            <h3><span data-icon="book"></span><span data-t="use">Reading the record</span></h3>
+            <p data-t="useText">Check the printed page when citing a reply. Save a page to add your own follow-up notes.</p>
+            <a href="#method" data-t="learn">How to verify a source</a>
+          </section>
+        </aside>
+      </div>
+      <section id="method">
+        <h2 data-t="method">Methodology</h2>
+        <div class="method-grid">
+          <div><h3 data-t="what">Source coverage</h3><p data-t="coverage"></p></div>
+          <div><h3 data-t="how">Checking a reply</h3><p data-t="explain"></p></div>
+          <div><h3 data-t="why">Reuse &amp; corrections</h3><p data-t="rights"></p>
+            <a href="https://neva.gov.in/Home/Policies" target="_blank" rel="noopener" data-t="policy">NeVA policies</a> ·
+            <a href="https://github.com/chandangarg3/Punjab-legislative/issues/new" target="_blank" rel="noopener" data-t="correction">Report a link error</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap"><span data-t="independent"></span><a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener" data-t="neva">Punjab NeVA</a></div></footer>
+  <div id="notice" role="status"></div>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="notes">
+      <div class="heading"><h2 id="editTitle" data-t="follow"></h2><button type="button" id="close" data-label="close" data-icon="x"></button></div>
+      <p id="reference"></p>
+      <label><span data-t="statement"></span><textarea rows="3" maxlength="2500" id="observation"></textarea></label>
+      <label><span data-t="next"></span><textarea rows="3" maxlength="2500" id="followUp"></textarea></label>
+      <label><span data-t="more"></span><input type="url" id="evidence" maxlength="1500" placeholder="https://" pattern="https://.+"></label>
+      <p class="hint" data-t="local"></p>
+      <button class="primary" data-t="save"></button>
+    </form>
+  </dialog>
+</body>
+</html>

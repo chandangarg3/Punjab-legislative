@@ -16,7 +16,24 @@
     "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/09ac512e-399d-48fe-85b1-0f96ff705964.pdf",
     "kind": "unedited_debate",
     "sitting_date": "2026-03-09",
-    "reuse_status": "unknown"
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": null,
+    "edition": "unedited",
+    "page_count": 160,
+    "sha256": "fe2d840e9c6f96643ed4c1ec0080adf76f586e81ff85ba99911d697bbfb9c1b8",
+    "links_checked_on": "2026-12-17",
+    "sections": {
+      "starred": {
+        "pdf_page": 1,
+        "printed_page": 1
+      },
+      "rule38": {
+        "pdf_page": 43,
+        "printed_page": 43
+      }
+    }
   },
   {
     "id": "bulletin-2026-03-08",
@@ -24,7 +41,36 @@
     "kind": "debate_with_bulletin",
     "sitting_date": "2026-03-08",
     "bulletin_pdf_page": 115,
-    "reuse_status": "unknown"
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": 2,
+    "edition": "official_report",
+    "page_count": 117,
+    "sha256": "3a2fd32ad26a13bfbc5de29f2e868a01ee84212e4041e44429a1009b03ad8586",
+    "links_checked_on": "2026-12-17",
+    "sections": {
+      "starred": {
+        "pdf_page": 6,
+        "printed_page": 1
+      },
+      "unstarred": {
+        "pdf_page": 46,
+        "printed_page": 41
+      },
+      "budget": {
+        "pdf_page": 63,
+        "printed_page": 58
+      },
+      "annexure": {
+        "pdf_page": 110,
+        "printed_page": 105
+      },
+      "bulletin": {
+        "pdf_page": 115,
+        "printed_page": 110
+      }
+    }
   },
   {
     "id": "bulletin-2026-03-16",
@@ -32,6 +78,97 @@
     "kind": "debate_with_bulletin",
     "sitting_date": "2026-03-16",
     "bulletin_pdf_page": 125,
-    "reuse_status": "unknown"
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": 7,
+    "edition": "official_report",
+    "page_count": 131,
+    "sha256": "78739d67bb59fd3f8fc8d5cd8db7260bab0ac42e7286a9d67db4fd2357a326d7",
+    "links_checked_on": "2026-12-17",
+    "sections": {
+      "starred": {
+        "pdf_page": 7,
+        "printed_page": 1
+      },
+      "rule38": {
+        "pdf_page": 42,
+        "printed_page": 36
+      },
+      "unstarred": {
+        "pdf_page": 42,
+        "printed_page": 36
+      },
+      "bulletin": {
+        "pdf_page": 125,
+        "printed_page": 119
+      }
+    }
+  },
+  {
+    "id": "bulletin-2024-09-04",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/5bd75173-d6d9-4b76-a659-a29337923c8a.pdf",
+    "kind": "debate_with_bulletin",
+    "sitting_date": "2024-09-04",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 7,
+    "sitting": 3,
+    "edition": "official_report",
+    "page_count": 124,
+    "sha256": "25060a4e1806ebbfa681d8ccd187b738510ad805d98d53149a5ef35f9c8db256",
+    "links_checked_on": "2026-12-17",
+    "sections": {
+      "starred": {
+        "pdf_page": 8,
+        "printed_page": 1
+      },
+      "rule38": {
+        "pdf_page": 38,
+        "printed_page": 31
+      },
+      "unstarred": {
+        "pdf_page": 39,
+        "printed_page": 32
+      },
+      "bulletin": {
+        "pdf_page": 120,
+        "printed_page": 113
+      },
+      "annexure": {
+        "pdf_page": 123,
+        "printed_page": 116
+      }
+    },
+    "bulletin_pdf_page": 120
+  },
+  {
+    "id": "bulletin-2026-03-12",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/6dace888-1243-4f40-a333-e305db6c9c77.pdf",
+    "kind": "debate_with_bulletin",
+    "sitting_date": "2026-03-12",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": 6,
+    "edition": "official_report",
+    "page_count": 132,
+    "sha256": "251d6db4bb7094b3e46a3c8a5de3e80675947142ebfdcd64dbd0b56574bdfd87",
+    "links_checked_on": "2026-12-17",
+    "sections": {
+      "starred": {
+        "pdf_page": 7,
+        "printed_page": 1
+      },
+      "annexure": {
+        "pdf_page": 117,
+        "printed_page": 111
+      },
+      "bulletin": {
+        "pdf_page": 126,
+        "printed_page": 120
+      }
+    },
+    "bulletin_pdf_page": 126
   }
 ]

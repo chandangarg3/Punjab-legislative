@@ -1,0 +1,229 @@
+'use strict';
+// Owner previews present a separate working index while both approved datasets are empty.
+const questions = document.body.dataset.view === 'questions';
+const categories = Object.fromEntries(Object.entries(guides).map(([key,g])=>[key,g.name]));
+Object.assign(categories, {
+  energy:['Electricity','ਬਿਜਲੀ'], land:['Land & local government','ਜ਼ਮੀਨ ਅਤੇ ਸਥਾਨਕ ਸਰਕਾਰ'],
+  jobs:['Jobs & industry','ਰੁਜ਼ਗਾਰ ਅਤੇ ਉਦਯੋਗ'], welfare:['Welfare & public services','ਭਲਾਈ ਅਤੇ ਜਨਤਕ ਸੇਵਾਵਾਂ']
+});
+const personal = document.body.dataset.private === 'true';
+const say = (en,punjabi) => pa ? punjabi : en;
+let published = [], pointers = [], view = 'sources', available = [], error = false;
+
+function heading() {
+  commonLabels();
+  const title = questions ? say('Questions & replies','ਸਵਾਲ ਅਤੇ ਜਵਾਬ') : t('statistics');
+  document.title = title+' · Punjab Legislative';
+  $('pageTitle').textContent = title;
+  $('intro').textContent = questions
+    ? say('Find questions by sitting and type. Check the original Punjabi pages for the exact wording of a reply.',
+          'ਬੈਠਕ ਅਤੇ ਕਿਸਮ ਅਨੁਸਾਰ ਸਵਾਲ ਲੱਭੋ। ਜਵਾਬ ਦੇ ਸਹੀ ਸ਼ਬਦਾਂ ਲਈ ਮੂਲ ਪੰਜਾਬੀ ਪੰਨੇ ਵੇਖੋ।')
+    : say('Compare how each sitting’s bulletin records starred questions. Unstarred and supplementary questions are counted separately.',
+          'ਹਰ ਬੈਠਕ ਦੇ ਬੁਲੇਟਿਨ ਵਿੱਚ ਤਾਰਾ ਲੱਗੇ ਸਵਾਲਾਂ ਦੀ ਕਾਰਵਾਈ ਵੇਖੋ। ਬਿਨਾਂ ਤਾਰੇ ਵਾਲੇ ਅਤੇ ਪੂਰਕ ਸਵਾਲ ਵੱਖਰੇ ਗਿਣੇ ਜਾਂਦੇ ਹਨ।');
+  $('mode').hidden = view === 'published';
+  $('mode').textContent = view === 'review'
+    ? say('Private review · Unpublished. Subject labels and page matches are drafts. Check them against the originals. ',
+          'ਨਿੱਜੀ ਸਮੀਖਿਆ · ਅਣਪ੍ਰਕਾਸ਼ਿਤ। ਵਿਸ਼ੇ ਅਤੇ ਪੰਨਿਆਂ ਦੇ ਹਵਾਲੇ ਮੁੱਢਲੇ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਨਾਲ ਮਿਲਾਓ। ')
+    : say('The public dataset is awaiting review. Browse the original documents below.','ਜਨਤਕ ਅੰਕੜੇ ਸਮੀਖਿਆ ਅਧੀਨ ਹਨ। ਹੇਠਾਂ ਮੂਲ ਦਸਤਾਵੇਜ਼ ਵੇਖੋ।');
+  if (view === 'review') {
+    const review = element('a','',say('Open review desk','ਸਮੀਖਿਆ ਪੰਨਾ ਖੋਲ੍ਹੋ'));
+    review.href = '/review/';
+    $('mode').append(review);
+  }
+  const y = $('year').value, kind = $('type').value;
+  const years = [...new Set(available.map(r => r.sitting_date.slice(0,4)))];
+  $('year').replaceChildren(new Option(t('years'),''),...years.map(v=>new Option(v,v)));
+  $('year').value = y;
+  $('typeLabel').hidden = !questions;
+  $('type').setAttribute('aria-label',say('Question type','ਸਵਾਲ ਦੀ ਕਿਸਮ'));
+  $('type').replaceChildren(new Option(say('Both types','ਦੋਵੇਂ ਕਿਸਮਾਂ'),''),
+    new Option(t('starred'),'starred'),new Option(t('unstarred'),'unstarred'));
+  $('type').value = kind;
+  $('q').placeholder = !questions || view==='sources' ? say('Search by sitting date','ਬੈਠਕ ਦੀ ਮਿਤੀ ਲੱਭੋ')
+    : view === 'review' ? say('Search topic, place, date or number','ਵਿਸ਼ਾ, ਥਾਂ, ਮਿਤੀ ਜਾਂ ਨੰਬਰ ਲੱਭੋ')
+    : say('Search number, text, member or topic','ਨੰਬਰ, ਸ਼ਬਦ, ਮੈਂਬਰ ਜਾਂ ਵਿਸ਼ਾ ਲੱਭੋ');
+  $('q').setAttribute('aria-label',$('q').placeholder);
+  const filter = $('category');
+  const prev = filter.value;
+  filter.hidden = !available.some(r => r.subject);
+  filter.setAttribute('aria-label', t('topics'));
+  filter.replaceChildren(new Option(say('All topics','ਸਾਰੇ ਵਿਸ਼ੇ'),''),
+    ...Object.entries(categories).filter(([key])=>available.some(r=>r.category===key))
+      .map(([key,name])=>new Option(name[pa], key)));
+  filter.value = prev;
+  $('subset').textContent = view==='review' ? (questions ? say('Question index','ਸਵਾਲ ਸੂਚੀ') : say('Bulletin checks','ਬੁਲੇਟਿਨ ਦੀ ਜਾਂਚ'))
+    : view === 'sources' ? t('results') : say('Approved records','ਮਨਜ਼ੂਰ ਰਿਕਾਰਡ');
+  $('csv').textContent = say('Download filtered CSV','ਫ਼ਿਲਟਰ ਕੀਤੀ ਸੀਐੱਸਵੀ ਡਾਊਨਲੋਡ ਕਰੋ');
+  $('limitations').textContent = questions
+    ? say('A missing reply link does not establish non-response. A repeated number on another day may refer to the same question.',
+          'ਜਵਾਬ ਦਾ ਲਿੰਕ ਨਾ ਹੋਣ ਦਾ ਮਤਲਬ ਇਹ ਨਹੀਂ ਕਿ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ। ਹੋਰ ਮਿਤੀ ਉੱਤੇ ਉਹੀ ਨੰਬਰ ਉਸੇ ਸਵਾਲ ਨਾਲ ਜੁੜਿਆ ਹੋ ਸਕਦਾ ਹੈ।')
+    : say('Selected sittings only. A dash is retained as printed. An omitted figure is unknown. Counts cannot establish representative effectiveness.',
+          'ਸਿਰਫ਼ ਚੋਣਵੀਆਂ ਬੈਠਕਾਂ। ਡੈਸ਼ ਜਿਵੇਂ ਛਪਿਆ ਹੈ ਉਵੇਂ ਰੱਖਿਆ ਹੈ। ਜੋ ਗਿਣਤੀ ਨਹੀਂ ਦਿੱਤੀ ਗਈ ਉਹ ਅਣਜਾਣ ਹੈ। ਇਨ੍ਹਾਂ ਤੋਂ ਮੈਂਬਰ ਦੀ ਕਾਰਗੁਜ਼ਾਰੀ ਨਹੀਂ ਪਤਾ ਲੱਗਦੀ।');
+}
+function docLink(box, d, n, name) {
+  const a = link(d.url+'#page='+n);
+  a.textContent = name + ' · '+t('pdf')+' '+n;
+  box.append(a);
+}
+function questionEntry(row) {
+  const d = row.doc;
+  const box = element('article','entry'), pages = element('div','pages');
+  box.append(element('div','meta',dateText(d)+' · '+t(row.question_type)));
+  if (view === 'sources') {
+    box.append(element('h3','',t(d.edition)));
+    docLink(pages,d,row.pdf_page,say('Read section','ਭਾਗ ਪੜ੍ਹੋ'));
+  } else {
+    if (row.subject) {
+      box.firstChild.append(' · '+row.question_number+' · '+categories[row.category][pa]);
+      box.append(element('h3','',row.subject[pa]));
+    } else box.append(element('h3','',say('Question ','ਸਵਾਲ ')+row.question_number));
+    if (view==='published') {
+      box.append(element('p','',row.question_text),
+        element('p','',row.answer_text || say('Reply unavailable in this collection.','ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਜਵਾਬ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।')));
+      docLink(pages,d,row.source_page,say('Original','ਮੂਲ ਪੰਨਾ'));
+    } else {
+      const ref = row.flags.includes('reference_only');
+      if (ref) box.append(element('p','flag',say('Reference only. Check for a later entry.','ਸਿਰਫ਼ ਹਵਾਲਾ। ਅਗਲੀ ਬੈਠਕ ਵੀ ਵੇਖੋ।')));
+      if (row.reference_pdf_page) docLink(pages,d,row.reference_pdf_page,say('Earlier reference','ਪਹਿਲਾ ਹਵਾਲਾ'));
+      docLink(pages,d,row.pdf_page,ref ? say('Reference','ਹਵਾਲਾ') : say('Question','ਸਵਾਲ'));
+      if (row.response_pdf_page) docLink(pages,d,row.response_pdf_page,say('Possible reply','ਸੰਭਾਵੀ ਜਵਾਬ'));
+      const a = element('a','',say('Check pages','ਪੰਨੇ ਜਾਂਚੋ'));
+      a.href = '/review/?id='+encodeURIComponent(row.id);
+      pages.append(a);
+    }
+  }
+  box.append(pages);
+  return box;
+}
+function sittingEntry(row) {
+  const d = row.doc, box = element('article','entry'), pages = element('div','pages');
+  box.append(element('div','meta',t('session')+' '+d.session+' · '+t('sitting')+' '+d.sitting),element('h3','',dateText(d)));
+  if (view !== 'sources') {
+    const cells = view === 'published' ? row : row.cells;
+    const bars = element('div','bars'), legend = element('div','legend');
+    const total = Number(cells.starred_listed);
+    const types = [
+      ['answered',say('Answered','ਜਵਾਬ ਦਿੱਤੇ'),'#285d49'],
+      ['not_put',say('Not put','ਨਹੀਂ ਪੁੱਛੇ'),'#916139'],
+      ['postponed',say('Postponed','ਮੁਲਤਵੀ'),'#c69f58'],
+      ['rule38',say('Rule 38','ਨਿਯਮ 38'),'#4f7891']
+    ];
+    const count = value => /^[-–—]$/.test(value) ? 0 : Number(value);
+    const reconciles = types.reduce((sum,[k])=>sum+count(cells[k]),0) === total;
+    const value = key => cells[key] ?? say('Not stated','ਦਰਜ ਨਹੀਂ');
+    box.append(element('p','',[
+      say('Starred listed ','ਤਾਰਾ ਲੱਗੇ ਸਵਾਲ ')+total,
+      t('unstarred')+' '+value('unstarred'),
+      say('Supplementaries ','ਪੂਰਕ ਸਵਾਲ ')+value('supplementaries')].join('  ·  ')));
+    for (const [field,name,color] of types) {
+      const n = count(cells[field]), segment = element('div'), label = element('span'), dot = element('i');
+      dot.style.background = segment.style.background = color;
+      label.append(dot,name+' '+value(field));
+      legend.append(label);
+      if (total>0 && n>0) { segment.style.flex=String(n); bars.append(segment); }
+    }
+    if (reconciles && total>0) box.append(bars);
+    else if (!reconciles) box.append(element('p','flag',say('Check totals before comparing.','ਤੁਲਨਾ ਤੋਂ ਪਹਿਲਾਂ ਗਿਣਤੀ ਜਾਂਚੋ।')));
+    box.append(legend);
+  }
+  docLink(pages,d,d.bulletin_pdf_page,t('bulletin'));
+  docLink(pages,d,d.sections.starred.pdf_page,t('starred'));
+  const byDate = element('a','',say('Questions from this sitting','ਇਸ ਬੈਠਕ ਦੇ ਸਵਾਲ'));
+  byDate.href='questions.html?date='+d.sitting_date+(pa?'&lang=pa':'');
+  pages.append(byDate);
+  box.append(pages);
+  return box;
+}
+function display() {
+  $('results').replaceChildren();
+  const url = new URL(location.href);
+  url.searchParams.delete('date');
+  for (const id of ['q','year','type','category']) {
+    if ($(id).value) url.searchParams.set(id,$(id).value);
+    else url.searchParams.delete(id);
+  }
+  if (pa) url.searchParams.set('lang','pa');
+  else url.searchParams.delete('lang');
+  history.replaceState(null,'',url);
+  if (error) {
+    $('status').textContent = t('failure');
+    return;
+  }
+  const term = $('q').value.trim().normalize().toLowerCase();
+  const rows = available.filter(r => r.sitting_date.startsWith($('year').value) &&
+    (!$('category').value || r.category === $('category').value) &&
+    (!$('type').value || r.question_type === $('type').value) &&
+    [r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
+      .join(' ').normalize().toLowerCase().includes(term));
+  $('status').textContent = rows.length+' / '+available.length;
+  $('csv').hidden = view!=='published' || !questions || !rows.length;
+  if (!rows.length) $('results').append(element('div','empty',t('empty')));
+  for (const r of rows) $('results').append(questions ? questionEntry(r) : sittingEntry(r));
+  $('insights').hidden = view!=='published' || !rows.length;
+  $('insights').replaceChildren();
+  if (view==='published' && rows.length) {
+    const total = k => rows.reduce((n,r)=>n+r[k],0);
+    const stats = questions ? [
+      [t('starred'),rows.filter(r=>r.question_type==='starred').length],
+      [t('unstarred'),rows.filter(r=>r.question_type==='unstarred').length],
+      [say('Replies in collection','ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਜਵਾਬ'),rows.filter(r=>r.answer_text?.trim()).length],
+      ...[...new Set(rows.map(r=>r.sitting_date.slice(0,4)))].map(y=>[y,rows.filter(r=>r.sitting_date.startsWith(y)).length])
+    ] : [[t('starred'),total('starred_listed')],[t('unstarred'),total('unstarred')],
+      [say('Supplementaries','ਪੂਰਕ ਸਵਾਲ'),total('supplementaries')]];
+    $('insights').append(element('h3','',say('Filtered totals','ਚੁਣੇ ਰਿਕਾਰਡਾਂ ਦਾ ਜੋੜ')));
+    for (const [label,n] of stats) $('insights').append(element('p','',label+' · '+n));
+  }
+  $('csv').onclick = () => {
+    const fields = ['id','assembly','sitting_date','question_number','question_type','question_text','answer_text','source_url','source_page','source_sha256'];
+    const cell = v => {
+      const s=String(v ?? '');
+      return '"'+(/^[\s]*[=+@-]|^[\t\r\n]/.test(s) ? "'" : '')+s.replaceAll('"','""')+'"';
+    };
+    const csv = [fields.join(','),...rows.map(r => fields.map(k=>cell(r[k])).join(','))].join('\r\n');
+    const a=element('a');
+    a.download='punjab-legislative-filtered.csv';
+    a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+}
+async function initRecords() {
+  try {
+    const name = questions ? 'questions' : 'sittings';
+    published = await loadApproved(name);
+    docs = loadRegistry(await (await fetch('../data/sources.json')).json());
+    if (published.length) {
+      view = 'published';
+      available = published.map(r => ({...r,doc:docs.find(d => d.url===r.source_url)}));
+    } else if (personal) {
+      pointers = await (await fetch(questions ? '/review/pages.json' : '/review/tables.json')).json();
+      if (pointers.length) {
+        view = 'review';
+        available = pointers.map(p => {
+          const doc = docs.find(d => d.id===p.source_id && d.sha256===p.sha256);
+          return {...p,doc,sitting_date:doc.sitting_date};
+        });
+      }
+    }
+    if (view==='sources') for (const doc of docs) {
+      const item = {doc,sitting_date:doc.sitting_date};
+      if (questions) {
+        for (const type of ['starred','unstarred']) {
+          if (doc.sections[type]) available.push({...item,question_type:type,pdf_page:doc.sections[type].pdf_page});
+        }
+      } else if (doc.bulletin_pdf_page) available.push(item);
+    }
+    available.sort((a,b)=>b.sitting_date.localeCompare(a.sitting_date));
+  } catch { error = true; available = []; }
+  const params = new URLSearchParams(location.search);
+  $('q').value = params.get('date') || params.get('q') || '';
+  heading();
+  for (const id of ['year','type','category']) {
+    if ([...$(id).options].some(o=>o.value===params.get(id))) $(id).value = params.get(id);
+  }
+  display();
+}
+$('language').onclick = () => { pa = 1-pa; heading(); display(); };
+$('category').onchange = $('q').oninput = $('year').onchange = $('type').onchange = display;
+$('reset').onclick = () => { $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
+initRecords();

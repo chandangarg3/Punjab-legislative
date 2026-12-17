@@ -1,1 +1,23 @@
-# Punjab-legislative
+# Punjab Legislative
+
+Independent, non-partisan research on the Punjab Vidhan Sabha. The [source library](web/index.html) helps readers find a sitting, open a specific page on NeVA and collect citations with personal follow-up notes in English or Punjabi.
+
+## Run the project
+
+Use Python 3.12 from the repository root.
+
+```sh
+python -m unittest discover -s tests -v
+python scripts/check_release.py
+python scripts/preview.py
+```
+
+Open http://127.0.0.1:3000/web/ in a browser. No packages, credentials or source downloads are required for the library. Restart after changing files.
+
+## Current scope
+
+The library indexes selected documents in the 16th Assembly. Its topic guides are starting points for research. It does not judge representatives, verify policy outcomes or count all Assembly activity. English and Punjabi navigation labels are editorial aids. Consult the original for exact wording.
+
+The public question and sitting datasets are empty pending human review, reuse permission and owner approval. The default preview serves section links while records await clearance. There is no public deployment workflow.
+
+Read the [coverage register](docs/coverage.md), [private pilot workflow](docs/pilot-method.md), [development guide](docs/local-development.md), [data contract](docs/data-contract.md) and [editorial policy](docs/editorial-policy.md).

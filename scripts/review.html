@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Private source review · Punjab Legislative</title>
+<link rel="stylesheet" href="/web/library.css">
+<style>
+  header .wrap,.filters,.check,.actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header .wrap {padding:21px 0;justify-content:space-between}
+  .filters {margin:20px 0}
+  .filters>* {flex:1;min-width:140px}
+  select,input,textarea {background:white;border:1px solid #b9c7bd;border-radius:6px;padding:10px;font-size:14px}
+  h1 {font-size:42px;margin-top:32px}
+  p {max-width:760px;margin:6px 0;font-size:15px}
+  section {display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:22px;margin:18px 0 40px}
+  #entries {max-height:650px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:white}
+  #entries button {padding:13px 18px;display:block;text-align:left;width:100%;border-bottom:1px solid var(--rule);font-size:14px}
+  #entries small {display:block;font-weight:400}
+  #entries [aria-current=true] {background:var(--green);color:white}
+  article {align-self:start;padding:24px;border:1px solid var(--rule);background:white;border-radius:9px;min-width:0}
+  #pages {display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+  #pages a {padding:12px;border-radius:5px;background:#edf2eb;font-size:14px;font-weight:600}
+  #info {font-size:14px;color:#76521f}
+  .actions {justify-content:space-between;margin-top:15px}
+  .actions button {padding:8px}
+  label {font-weight:600;font-size:14px;display:block;margin-top:18px}
+  label select {display:block;margin-top:6px;width:100%}
+  #status {color:var(--muted);min-height:22px;font-size:13px}
+  @media(max-width:640px) {section {display:flex;flex-direction:column} #entries {max-height:175px}article {width:100%;padding:15px}h1 {font-size:32px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="/web/">Punjab Legislative</a><span class="badge draft">Private review · Unpublished</span></div></header>
+<main class="wrap">
+  <h1>Check the original pages</h1>
+  <p>These are machine-located references. Verify the number, speaker, wording, figures and reply boundary in the PDF. A missing reply link leaves the question open for research.</p>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Question number" aria-label="Question number">
+    <select id="day" aria-label="Sitting"><option value="">All sittings</option></select>
+    <select id="type" aria-label="Question type"><option value="">Both types</option><option>starred</option><option>unstarred</option></select>
+    <select id="scope" aria-label="Review filter">
+      <option value="">All pointers</option><option value="reference">Reference only</option><option value="annexure">Annexures</option>
+      <option value="related">Repeated numbers</option><option value="flags">Needs attention</option>
+      <option value="pending">Unchecked</option><option value="hold">On hold</option><option value="checked">Page checked</option>
+    </select>
+    <button class="primary" id="download" disabled>Export review JSON</button>
+  </div>
+  <p id="summary" role="status">Loading pointers…</p>
+  <section>
+    <div id="entries"></div>
+    <article id="detail" hidden>
+      <div class="kicker" id="date"></div>
+      <h2 id="question"></h2><p id="info"></p>
+      <div id="pages"></div>
+      <p id="related"></p>
+      <label>Page check<select id="state"><option value="pending">Unchecked</option><option value="hold">On hold</option><option value="checked">Page checked</option></select></label>
+      <label>Discrepancies and next steps<textarea id="notes" rows="4" maxlength="3000" placeholder="Record page corrections, other sources or a reason to hold."></textarea></label>
+      <p class="hint">Changes stay in this browser. Export all entries to retain a copy. Checking a page does not approve publication, translation or reuse.</p>
+      <div class="actions"><button id="back">← Previous</button><button class="primary" id="save">Save page check</button><button id="next">Next →</button></div>
+      <p id="status" role="status"></p>
+    </article>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const flagNames = {reference_only:'Reference only',check_annexure:'Check the annexure',check_number_glyph:'Check number punctuation',
+  check_rule38_heading:'Check Rule 38 heading',resumed_exchange:'Discussion resumed',interruption:'Interruption',locate_response:'Locate reply'};
+let data = [], filtered = [], current, dirty = false;
+const key = 'punjab-legislative:page-checks:v1';
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+const check = r => notes[r.id]?.sha256 === r.sha256 ? notes[r.id] : {state:'pending',notes:''};
+const matches = r => data.filter(s => s.id !== r.id && s.doc.assembly === r.doc.assembly &&
+  s.doc.session === r.doc.session && s.question_type === r.question_type && s.question_number === r.question_number);
+function included(r) {
+  const scope = $('scope').value;
+  return (!$('day').value || r.doc.sitting_date === $('day').value) &&
+    (!$('type').value || r.question_type === $('type').value) && r.question_number.includes($('q').value.trim()) &&
+    (!scope || scope === check(r).state || (scope === 'reference' && r.flags.includes('reference_only')) ||
+    (scope === 'annexure' && r.reference_pdf_page) || (scope === 'flags' && r.flags.length) ||
+    (scope === 'related' && matches(r).length));
+}
+function addLink(label,doc,page) {
+  if (!page) return;
+  const a = document.createElement('a');
+  a.href = doc.url+'#page='+page;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.textContent = label + ' · PDF ' + page;
+  $('pages').append(a);
+}
+function select(r) {
+  if (dirty && !confirm('Discard unsaved changes?')) return;
+  dirty = false;
+  current = r;
+  $('detail').hidden = !r;
+  if (!r) return;
+  $('status').textContent = '';
+  $('date').textContent = r.doc.sitting_date + ' · Printed p. ' + r.printed_page;
+  $('question').textContent = (r.question_type === 'starred' ? 'Starred' : 'Unstarred')+' · '+r.question_number;
+  if(r.subject) $('question').textContent += ' · '+r.subject[0];
+  $('info').textContent = r.flags.map(f=>flagNames[f]||f).concat(r.subject?['Draft subject label']:[]).join(' · ');
+  $('pages').replaceChildren();
+  addLink('Reference',r.doc,r.reference_pdf_page);
+  addLink(r.flags.includes('reference_only')?'Reference':'Question',r.doc,r.pdf_page);
+  addLink('Possible reply',r.doc,r.response_pdf_page);
+  addLink('Bulletin',r.doc,r.doc.bulletin_pdf_page);
+  const same = matches(r);
+  $('related').textContent = same.length ? 'The same number and type appear elsewhere in this session. Check the connection before treating them as one exchange.' : '';
+  for (const s of same) addLink('Compare '+s.doc.sitting_date,s.doc,s.pdf_page);
+  $('state').value = check(r).state;
+  $('notes').value = check(r).notes;
+  const i = filtered.indexOf(r);
+  $('back').disabled = i <= 0;
+  $('next').disabled = i >= filtered.length-1;
+  [...$('entries').children].forEach((b,j) => b.setAttribute('aria-current',j === i));
+  const active = $('entries').children[i];
+  if (active) $('entries').scrollTop = active.offsetTop - $('entries').firstElementChild.offsetTop - 55;
+}
+let lastFilters = {};
+const fields = ['q','day','type','scope'];
+function render() {
+  if (dirty && !confirm('Discard unsaved changes?')) {
+    for (const id of fields) $(id).value = lastFilters[id];
+    return;
+  }
+  dirty = false;
+  lastFilters = Object.fromEntries(fields.map(id => [id,$(id).value]));
+  filtered = data.filter(included);
+  $('summary').textContent = filtered.length + ' of ' + data.length + ' entries · ' +
+    data.filter(r=>check(r).state==='checked').length+' page checks saved · '+data.filter(r=>r.flags.includes('reference_only')).length+' references without linked reply pages overall';
+  $('entries').replaceChildren();
+  for (const r of filtered) {
+    const b = document.createElement('button'), date = document.createElement('small');
+    b.textContent = r.question_number + ' · ' + (r.subject?.[0] || r.question_type);
+    date.textContent = r.doc.sitting_date + ' · ' + check(r).state;
+    b.append(date);
+    b.onclick = () => select(r);
+    $('entries').append(b);
+  }
+  select(filtered.includes(current) ? current : filtered[0]);
+}
+$('save').onclick = () => {
+  notes[current.id] = {sha256:current.sha256,state:$('state').value,notes:$('notes').value,updated:new Date().toISOString()};
+  let message = 'Saved in this browser.';
+  try {localStorage.setItem(key,JSON.stringify(notes));} catch { message = 'Browser storage unavailable. Export before leaving.'; }
+  dirty = false;
+  render();
+  $('status').textContent = message;
+};
+$('notes').oninput = $('state').onchange = () => { dirty = true; $('status').textContent = 'Unsaved changes'; };
+window.addEventListener('beforeunload', e => { if (dirty) {e.preventDefault();e.returnValue='';} });
+$('back').onclick = () => select(filtered[filtered.indexOf(current)-1]);
+$('next').onclick = () => select(filtered[filtered.indexOf(current)+1]);
+for (const id of fields) $(id).addEventListener(id==='q'?'input':'change',render);
+$('download').onclick = () => {
+  if (dirty) { $('status').textContent = 'Save the current check before exporting.'; return; }
+  const a = document.createElement('a');
+  const records = data.map(({doc,...row}) => ({...row,source_url:doc.url,sitting_date:doc.sitting_date,
+    bulletin_pdf_page:doc.bulletin_pdf_page,review:check(row),editorial_status:'pending',reuse_status:'unknown'}));
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
+  a.download = 'private-page-checks.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+Promise.all(['pages.json','/data/sources.json'].map(async url => (await fetch(url)).json())).then(([rows,sources]) => {
+  for (const r of rows) {
+    r.doc = sources.find(s => s.id === r.source_id && s.sha256 === r.sha256);
+    if (!r.doc || !r.doc.url.startsWith('https://cms.neva.gov.in/NeVA/PB/')) throw Error('Invalid edition');
+  }
+  data = rows;
+  const requested = new URLSearchParams(location.search).get('id');
+  current = rows.find(r=>r.id===requested);
+  if(current) $('q').value=current.question_number;
+  for (const day of new Set(rows.map(r => r.doc.sitting_date))) $('day').add(new Option(day,day));
+  $('download').disabled = !data.length;
+  render();
+}).catch(()=> $('summary').textContent = 'Review data unavailable. Check the private packet and edition.');
+</script>
+</body>
+</html>
