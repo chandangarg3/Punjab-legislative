@@ -48,6 +48,7 @@
     </select>
     <button class="primary" id="download" disabled>Export review JSON</button>
   </div>
+  <p><a href="/review/question-index.csv" download>Download question index (CSV)</a> · Includes draft notes and source links. Browser checks are in the JSON export.</p>
   <p id="summary" role="status">Loading pointers…</p>
   <section>
     <div id="entries"></div>
@@ -68,7 +69,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const flagNames = {star_absent_in_starred_section:'No visible star in the starred section',separate_star:'Star on a separate line',
-  reference_only:'Reference only',check_annexure:'Check the annexure',check_number_glyph:'Check number punctuation',
+  unedited:'Unedited debate · unsuitable for official use',reference_only:'Reference only',check_annexure:'Check the annexure',check_number_glyph:'Check number punctuation',
   check_rule38_heading:'Check Rule 38 heading',resumed_exchange:'Discussion resumed',interruption:'Interruption',locate_response:'Locate reply'};
 let data = [], filtered = [], current, dirty = false;
 const key = 'punjab-legislative:page-checks:v1';
@@ -112,6 +113,10 @@ function select(r) {
   addLink(r.flags.includes('reference_only')?'Reference':'Question',r.doc,r.pdf_page);
   addLink('Possible reply',r.doc,r.response_pdf_page);
   addLink('Bulletin',r.doc,r.doc.bulletin_pdf_page);
+  const detail = document.createElement('a');
+  detail.href = '/web/questions.html?id='+encodeURIComponent(r.id);
+  detail.textContent = 'Question record';
+  $('pages').append(detail);
   const same = matches(r);
   $('related').textContent = same.length ? 'The same number and type appear elsewhere in this session. Check the connection before treating them as one exchange.' : '';
   for (const s of same) addLink('Compare '+s.doc.sitting_date,s.doc,s.pdf_page);

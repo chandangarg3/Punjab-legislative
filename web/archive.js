@@ -111,7 +111,7 @@ function memberRow(r) {
     $('collection').focus();
   };
   const links=group(r.profile && external(r.profile,say('Profile','ਜਾਣਕਾਰੀ')),
-    r.year===2022 && questions.some(q=>q.candidate?.seat===r.seat)
+    r.year===2022 && questions.some(q=>q.candidate?.seat===r.seat || q.co_candidates?.some(m=>m.seat===r.seat))
       && internal('questions.html?member='+r.seat,t('questions')),
     (!seat || $('period').value) && button(say('Seat history','ਹਲਕੇ ਦਾ ਇਤਿਹਾਸ'),match),
     external(r.url,r.year===2007 && r.seat===12 ? 'Rediff' : 'TCPD'));
@@ -273,6 +273,8 @@ function context() {
     guide.append(element('p','',say('The archive starts in 2002. Individual question links currently cover selected days in 2024 and 2026. Session figures and enacted laws cannot substitute for the original answers.',
       'ਪੁਰਾਲੇਖ 2002 ਤੋਂ ਹੈ। ਸਵਾਲਾਂ ਦੇ ਲਿੰਕ ਇਸ ਵੇਲੇ 2024 ਤੇ 2026 ਦੇ ਚੁਣੇ ਦਿਨਾਂ ਲਈ ਹਨ। ਮੂਲ ਜਵਾਬਾਂ ਲਈ ਬੈਠਕ ਦੇ ਦਸਤਾਵੇਜ਼ ਵੇਖੋ।')));
   }
+  if (loaded) guide.append(internal('questions.html?scope=pages&collection=acts',say('Search inside Acts','ਕਾਨੂੰਨਾਂ ਵਿੱਚ ਲੱਭੋ')),
+    internal('questions.html?scope=pages&collection=reports',say('Search sitting reports','ਬੈਠਕਾਂ ਦੀਆਂ ਰਿਪੋਰਟਾਂ ਲੱਭੋ')));
   guide.append(internal('questions.html',t('questions')),internal('sittings.html',t('statistics')),internal('index.html#method',t('method')));
   $('context').replaceChildren(source,guide);
 }

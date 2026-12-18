@@ -32,3 +32,9 @@ Use the [review template](review-template.md) in private. Check the full page sp
 ## Additional formats
 
 The 2018 session report yields a daily table without generating any individual question entries. The August 2026 editions include a separate star glyph, a number without a visible star in the starred section and an annexure without a printed number. The parser flags uncertain classifications and keeps absent page numbers null. Check the image and the complete question list before confirming a type. A reference pointing to another sitting remains separate.
+
+## Unedited debates
+
+The private parser handles the registered editions for 9 and 10 March and 6 August 2026 separately. It checks printed pagination, requires a starred opening heading and stops at a known change of business. An unexpected unstarred section, a duplicate numbered entry within the day or a missing boundary requires investigation. A procedural mention can have a number without a question text or reply. A possible speaker heading locates a page to check. It cannot establish who answered, whether a question was put or what followed.
+
+No bulletin reconciliation is created for these three files. Keep different days separate even if the Assembly, session, question type and number all match. Review the sequence and compare any later official edition before drawing conclusions. See [private search](private-search.md) for the review interface and export.

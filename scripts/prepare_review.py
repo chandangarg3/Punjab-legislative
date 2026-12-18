@@ -223,14 +223,21 @@ def packet(source, root):
         p["source_sha256"] != sha or p["pdf_page"] != n for n, p in enumerate(pages, 1)
     ):
         raise ValueError("Wrong or incomplete set of pages")
-    return prepare(dict(source, retrieved_at=acquisition["retrieved_at"]), pages)
+    source = dict(source, retrieved_at=acquisition["retrieved_at"])
+    if source["kind"] == "unedited_debate":
+        if __package__:
+            from .unedited import prepare as unedited
+        else:
+            from unedited import prepare as unedited
+        return unedited(source, pages)
+    return prepare(source, pages)
 
 
 def main():
     out = ROOT / "private" / "review"
     out.mkdir(parents=True, exist_ok=True)
     for source in json.loads((ROOT / "data/sources.json").read_text()):
-        if source["kind"] not in {"debate_with_bulletin", "session_resume"}:
+        if source["kind"] not in {"debate_with_bulletin", "session_resume", "unedited_debate"}:
             continue
         result = packet(source, ROOT)
         base = out / source["id"]

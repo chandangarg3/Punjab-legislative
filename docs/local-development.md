@@ -10,6 +10,8 @@ When the public files are empty, this opt-in mode can show provisional pointers,
 
 Notes and page checks are stored in the browser at the current origin. They do not sync or grant approval. Export them before clearing site storage. Library CSV exports include saved citations and personal notes. The review JSON export includes page pointers, any local labels and all saved checks. Keep exports private.
 
+See [private search](private-search.md) for page indexing, offline PDF selection, draft notes and CSV exports.
+
 ## Browser checks
 
 Test both preview modes. Check phone and desktop widths, English and Punjabi navigation, year and section filters, topic search, exact page links, bookmarks, note persistence after reload and CSV export. In private mode test annexure handling, the repeated-number filter, saved page checks and export. Confirm that requests for raw documents, files under staging and the repository metadata return 404. Check that pending data cannot appear as approved records.

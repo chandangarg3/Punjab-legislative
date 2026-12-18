@@ -20,4 +20,4 @@ The [archive](web/archive.html) tracks coverage from 2002 through 2026. The libr
 
 The public question and sitting datasets are empty pending human review, reuse permission and owner approval. The default preview serves section links while records await clearance. There is no public deployment workflow.
 
-Read the [coverage register](docs/coverage.md), [private pilot workflow](docs/pilot-method.md), [development guide](docs/local-development.md), [data contract](docs/data-contract.md) and [editorial policy](docs/editorial-policy.md).
+Read the [coverage register](docs/coverage.md), [private pilot workflow](docs/pilot-method.md), [private search guide](docs/private-search.md), [development guide](docs/local-development.md), [data contract](docs/data-contract.md) and [editorial policy](docs/editorial-policy.md).

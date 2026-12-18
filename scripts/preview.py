@@ -6,8 +6,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 if __package__:
+    from . import page_search, local_batch
+    from .scan import csv_bytes, review_files
     from .check_release import ROOT, main as check
 else:
+    import local_batch
+    from scan import csv_bytes, review_files
+    import page_search
     from check_release import ROOT, main as check
 
 PUBLIC = {"web/" + name for name in ("index.html", "assembly.svg", "mark.svg", "library.js", "library.css",
@@ -39,6 +44,22 @@ def review_history():
     return history
 
 
+def draft_fields(source, draft, winners):
+    if draft.get("sha256") != source["sha256"]:
+        draft = {}
+    page = draft.get("evidence_page")
+    note = draft.get("note")
+    if note is not None and (type(page) is not int or not 1 <= page <= source["page_count"] or
+                             not isinstance(note, list) or len(note) != 2 or
+                             not all(isinstance(t, str) and t.strip() for t in note)):
+        raise ValueError("Check the note and its evidence page")
+    seats = winners if source["assembly"] == 16 else {}
+    return dict(candidate=seats.get(draft.get("seat2022")), named=draft.get("named"),
+                co_candidates=[seats[v] for v in draft.get("also", []) if v in seats],
+                portfolio=draft.get("portfolio"), subject=draft.get("title"), category=draft.get("category"),
+                note=note, evidence_page=page, disposition=draft.get("disposition"))
+
+
 def review_index(history=None):
     """Page pointers and optional draft labels for the owner. Never serve source text."""
     winners = {m["seat"]: m for m in (history or {}).get("members", []) if m["year"] == 2022}
@@ -46,23 +67,59 @@ def review_index(history=None):
     path = ROOT / "private/subjects.json"
     subjects = json.loads(path.read_text()) if path.exists() else {}
     tables = []
-    for path in sorted((ROOT / "private/review").glob("bulletin-*.json")):
+    seen = set()
+    for source in json.loads((ROOT / "data/sources.json").read_text()):
+        if source["kind"] not in {"debate_with_bulletin", "session_resume", "unedited_debate"}:
+            continue
+        path = ROOT / "private/review" / (source["id"] + ".json")
+        if not path.exists():
+            continue
         packet = json.loads(path.read_text())
-        source = packet["source"]
-        tables.append(dict(source_id=source["id"], sha256=source["sha256"],
-                           cells=packet["bulletin_cells"]))
+        if any(packet["source"][field] != source[field] for field in ("id", "sha256", "url", "sitting_date")):
+            raise ValueError("Review packet edition mismatch")
+        if source["kind"] != "unedited_debate":
+            tables.append(dict(source_id=source["id"], sha256=source["sha256"],
+                               cells=packet["bulletin_cells"]))
         for row in packet["records"]:
-            draft = subjects.get(row["id"], {})
-            if draft.get("sha256") != source["sha256"]:
-                draft = {}
-            candidate = winners.get(draft.get("seat2022")) if source["assembly"] == 16 else None
-            items.append(dict(candidate=candidate, portfolio=draft.get("portfolio"),
-                              subject=draft.get("title"), category=draft.get("category"),
+            if row["id"] in seen:
+                raise ValueError("Duplicate review entry")
+            seen.add(row["id"])
+            items.append(dict(**draft_fields(source, subjects.get(row["id"], {}), winners),
                               source_id=source["id"], sha256=source["sha256"],
                               **{k: row.get(k) for k in (
                                   "id", "question_type", "question_number", "pdf_page", "printed_page",
                                   "reference_pdf_page", "response_pdf_page", "flags")}))
     return json.dumps(items).encode(), json.dumps(tables).encode()
+
+
+def index_csv(items, sources):
+    """A private, portable index. Export draft labels and pointers only."""
+    registry = {s["id"]: s for s in sources}
+    rows = []
+    for item in items:
+        src = registry[item["source_id"]]
+        if src["sha256"] != item["sha256"]:
+            raise ValueError("Stale review record")
+        candidate = item.get("candidate") or {}
+        co = item.get("co_candidates") or []
+        row = dict(id=item["id"], review_status="pending", assembly=src["assembly"], session=src["session"],
+                   date=src["sitting_date"], edition=src["edition"], kind=item["question_type"],
+                   number=item["question_number"], category=item.get("category"),
+                   candidate_2022=candidate.get("name"), constituency_2022=candidate.get("place"),
+                   co_candidates_2022=" | ".join(person["name"] for person in co),
+                   disposition=item.get("disposition"), flags=" | ".join(item.get("flags") or []),
+                   printed_page=item.get("printed_page"), source=src["url"], sha256=src["sha256"])
+        for key in ("subject", "portfolio", "named", "note"):
+            row[key + "_en"], row[key + "_pa"] = item.get(key) or ("", "")
+        for label, key in (("entry", "pdf_page"), ("reference", "reference_pdf_page"),
+                           ("possible_reply", "response_pdf_page"), ("note", "evidence_page")):
+            page = item.get(key)
+            if page is not None and (type(page) is not int or not 1 <= page <= src["page_count"]):
+                raise ValueError("Page outside this source")
+            row[label + "_pdf_page"] = page
+            row[label + "_url"] = src["url"] + f"#page={page}" if page else ""
+        rows.append(row)
+    return csv_bytes(rows)
 
 
 def routes(with_review=False, scan_id=None):
@@ -76,13 +133,21 @@ def routes(with_review=False, scan_id=None):
         history = review_history()
         files["/review/history.json"] = json.dumps(history).encode()
         files["/review/pages.json"], files["/review/tables.json"] = review_index(history)
+        files["/review/question-index.csv"] = index_csv(
+            json.loads(files["/review/pages.json"]), json.loads(files["/data/sources.json"]))
         for key in ("/web/questions.html", "/web/sittings.html", "/web/archive.html"):
             files[key] = files[key].replace(b"<body ", b'<body data-private="true" ')
+        for name in ("research.js", "research.css"):
+            files["/review/" + name] = (ROOT / "scripts" / name).read_bytes()
+        files["/web/questions.html"] = files["/web/questions.html"].replace(
+            b'<script src="records.js"', b'<link rel="stylesheet" href="/review/research.css">'
+            b'<script src="/review/research.js" defer></script><script src="records.js"')
+        local = local_batch.local_routes(ROOT)
+        if local:
+            files.update(local)
+            files["/web/questions.html"] = files["/web/questions.html"].replace(
+                b"<body ", b'<body data-local-reader="true" ')
         if scan_id is not None:
-            if __package__:
-                from .scan import review_files
-            else:
-                from scan import review_files
             files.update(review_files(scan_id))
             target = b'<div id="advisory" role="status"></div>'
             files["/web/archive.html"] = files["/web/archive.html"].replace(
@@ -92,6 +157,30 @@ def routes(with_review=False, scan_id=None):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != "/review/search" or not hasattr(self.server, "search_index"):
+            self.send_error(404)
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "-1"))
+            if not 0 < size <= 1024 or self.headers.get_content_type() != "application/json":
+                raise ValueError()
+            query = json.loads(self.rfile.read(size))
+            if not isinstance(query, dict) or query.get("collection") not in ("questions", "reports", "acts"):
+                raise ValueError("Unknown collection")
+            matches = page_search.find(self.server.search_index[query["collection"]], query.get("term"))
+        except (ValueError, UnicodeError):
+            self.send_error(400)
+            return
+        payload = json.dumps(matches, separators=(",", ":")).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(payload)
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if path in ("/", "/web", "/review"):
@@ -108,6 +197,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream")
         self.send_header("Content-Length", str(len(body)))
+        if path.startswith("/review/local/"):
+            self.send_header("Content-Security-Policy",
+                             "default-src 'none'; script-src 'self'; worker-src 'self'; img-src 'self'; "
+                             "style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; "
+                             "frame-ancestors 'none'")
         if path.endswith((".zip", ".csv", ".txt")):
             self.send_header("Content-Disposition", 'attachment; filename="' + path.split("/")[-1] + '"')
         self.send_header("Cache-Control", "no-store")
@@ -132,4 +226,6 @@ if __name__ == "__main__":
         parser.error("--scan requires --review on a private server")
     with ThreadingHTTPServer((args.bind, args.port), Handler) as server:
         server.files = routes(args.review, args.scan)
+        if args.review:
+            server.search_index = page_search.collections()
         server.serve_forever()

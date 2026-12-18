@@ -55,7 +55,7 @@ function heading() {
   if (questions) {
     const members = new Map(), portfolios = new Map();
     for (const r of available) {
-      if (r.candidate) members.set(r.candidate.seat, r.candidate.name+' · '+r.candidate.place);
+      for(const m of [r.candidate,...(r.co_candidates||[])].filter(Boolean)) members.set(m.seat,m.name+' · '+m.place);
       if (r.portfolio) portfolios.set(r.portfolio[0], r.portfolio[pa]);
     }
     $('relations').hidden = !members.size && !portfolios.size;
@@ -108,10 +108,11 @@ function questionEntry(row) {
         if (row.portfolio) line.append((row.candidate?' · ':'')+row.portfolio[pa]);
         box.append(line);
       }
+      if (typeof enhanceEntry==='function') enhanceEntry(row,box);
       if (row.flags.includes('star_absent_in_starred_section')) box.append(element('p','flag',
         say('In the starred section. No star is visible beside the number.','ਤਾਰਾ ਲੱਗੇ ਭਾਗ ਵਿੱਚ ਨੰਬਰ ਦੇ ਨਾਲ ਤਾਰਾ ਨਹੀਂ ਦਿਸਦਾ।')));
       const ref = row.flags.includes('reference_only');
-      if (ref) box.append(element('p','flag',say('Reference only. Check for a later entry.','ਸਿਰਫ਼ ਹਵਾਲਾ। ਅਗਲੀ ਬੈਠਕ ਵੀ ਵੇਖੋ।')));
+      if (ref && !row.note) box.append(element('p','flag',say('Reference only. Check for a later entry.','ਸਿਰਫ਼ ਹਵਾਲਾ। ਅਗਲੀ ਬੈਠਕ ਵੀ ਵੇਖੋ।')));
       if (row.reference_pdf_page) docLink(pages,d,row.reference_pdf_page,say('Earlier reference','ਪਹਿਲਾ ਹਵਾਲਾ'));
       docLink(pages,d,row.pdf_page,ref ? say('Reference','ਹਵਾਲਾ') : say('Question','ਸਵਾਲ'));
       if (row.response_pdf_page) docLink(pages,d,row.response_pdf_page,say('Possible reply','ਸੰਭਾਵੀ ਜਵਾਬ'));
@@ -166,6 +167,7 @@ function sittingEntry(row) {
 function display() {
   $('results').replaceChildren();
   const url = new URL(location.href);
+  if (view==='review' && questions && url.searchParams.get('scope')==='pages') $('q').value=url.searchParams.get('q')||'';
   url.searchParams.delete('date');
   for (const id of ['q','year','type','category',...extraFilters]) {
     if ($(id).value) url.searchParams.set(id,$(id).value);
@@ -178,17 +180,21 @@ function display() {
     $('status').textContent = t('failure');
     return;
   }
+  const research = questions && view==='review' && typeof researchView==='function';
+  if (research && researchView()) return;
   const term = $('q').value.trim().normalize().toLowerCase();
   const rows = available.filter(r => r.sitting_date.startsWith($('year').value) &&
-    (!questions || !$('member').value || String(r.candidate?.seat)===$('member').value) &&
+    (!questions || !$('member').value || [r.candidate,...(r.co_candidates||[])].some(m=>String(m?.seat)===$('member').value)) &&
     (!questions || !$('portfolio').value || r.portfolio?.[0]===$('portfolio').value) &&
     (!$('category').value || r.category === $('category').value) &&
     (!$('type').value || r.question_type === $('type').value) &&
-    [r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.member,r.topic,r.department,r.question_text,r.answer_text]
+    (!research || includeEntry(r)) &&
+    [r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.note?.join(' '),r.named?.join(' '),r.co_candidates?.map(m=>m.name+' '+m.place).join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
       .join(' ').normalize().toLowerCase().includes(term));
+  if (research) totals(rows);
   $('status').textContent = rows.length+' / '+available.length;
   $('csv').hidden = view==='sources' || !questions || !rows.length;
-  if (view==='review') $('csv').textContent=say('Export page links (CSV)','ਪੰਨਿਆਂ ਦੇ ਲਿੰਕ ਲਓ (CSV)');
+  if (view==='review') $('csv').textContent=say('Export results (CSV)','ਨਤੀਜੇ ਲਓ (CSV)');
   if (!rows.length) $('results').append(element('div','empty',t('empty')));
   for (const r of rows) $('results').append(questions ? questionEntry(r) : sittingEntry(r));
   $('insights').hidden = view!=='published' || !rows.length;
@@ -207,9 +213,13 @@ function display() {
   }
   $('csv').onclick = () => {
     const entries=view==='review' ? rows.map(r=>({
-      review_status:'pending', reuse_status:'unknown', id:r.id, assembly:r.doc.assembly,
+      edition:r.doc.edition, review_status:'pending', reuse_status:'unknown', id:r.id, assembly:r.doc.assembly,
       sitting_date:r.sitting_date, question_number:r.question_number, question_type:r.question_type,
       subject_draft:r.subject?.[pa], portfolio_draft:r.portfolio?.[pa], member_draft:r.candidate?.name,
+      other_member_drafts:r.co_candidates?.map(m=>m.name).join(' / '),unmatched_name:r.named?.[pa],
+      note_en:r.note?.[0],note_pa:r.note?.[1],procedure_draft:r.disposition,
+      note_evidence:r.evidence_page?r.doc.url+'#page='+r.evidence_page:'',
+      first_reference:r.reference_pdf_page?r.doc.url+'#page='+r.reference_pdf_page:'',
       constituency_2022:r.candidate?.place, profile_2022:r.candidate?.profile, source_sha256:r.sha256,
       original:r.doc.url+'#page='+r.pdf_page, printed_page:r.printed_page,
       possible_reply:r.response_pdf_page?r.doc.url+'#page='+r.response_pdf_page:'',
@@ -267,5 +277,5 @@ async function initRecords() {
 $('language').onclick = () => { pa = 1-pa; heading(); display(); };
 $('category').onchange = $('q').oninput = $('year').onchange = $('type').onchange = display;
 for (const key of extraFilters) $(key).onchange = display;
-$('reset').onclick = () => { for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
+$('reset').onclick = () => { if ($('edition')) $('edition').value=''; if ($('stage')) $('stage').value=''; for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
 initRecords();
