@@ -69,6 +69,8 @@ def review_index(history=None):
     tables = []
     seen = set()
     for source in json.loads((ROOT / "data/sources.json").read_text()):
+        if source["kind"] == "unedited_debate" and "starred" not in source["sections"]:
+            continue
         if source["kind"] not in {"debate_with_bulletin", "session_resume", "unedited_debate"}:
             continue
         path = ROOT / "private/review" / (source["id"] + ".json")

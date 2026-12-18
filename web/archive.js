@@ -125,6 +125,10 @@ function sessionRow(r) {
   for (const d of related.filter(d=>d.sections.bulletin)) {
     links.append(external(d.url+'#page='+d.bulletin_pdf_page,t('bulletin')+' '+d.sitting));
   }
+  for(const d of related)for(const b of d.bulletins||[]){
+    if(!related.some(alt=>alt.sections.bulletin && alt.sitting_date===b.sitting_date))
+      links.append(external(d.url+'#page='+b.pdf_page,t('bulletin')+' '+b.sitting));
+  }
   const bars=element('span','bars2');
   for (const n of [r.starred,r.unstarred]) {
     const bar=element('i');
@@ -143,7 +147,7 @@ function sessionRow(r) {
 function yearRow(r) {
   const y=r.year;
   const list=docs.filter(d=>d.sitting_date.startsWith(String(y)));
-  const links=group(...list.map(d=>external(d.url,dateText(d))));
+  const links=group(...list.map(d=>external(d.url,documentLabel(d)+(list.some(s=>s!==d&&s.sitting_date===d.sitting_date)?' · '+t(d.edition):''))));
   if (!list.length) links.append(element('span','dim',say('No report indexed','ਰਿਪੋਰਟ ਨਹੀਂ ਮਿਲੀ')));
   const counts=[];
   if (loaded) {

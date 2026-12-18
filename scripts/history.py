@@ -224,8 +224,6 @@ def supplement(sessions, cache):
     sessions.sort(key=lambda r: (r["term"], r["session"]))
     reports = {(d["assembly"], d["session"]): (d["url"], d["sha256"], d["sections"]["figures"]["pdf_page"])
                for d in registry if "figures" in d.get("sections", {})}
-    reports[16, 9] = ("https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/eaa90131-dbe5-4649-8536-b0c4776431f6.pdf",
-                      "785f59f9a066761c873b22bd1ae0af700d5346070c3152ebc349dc4eaaf90913", 50)
     for row in sessions:
         report = reports.get((row["term"], row["session"]))
         row["supplement"] = None

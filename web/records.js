@@ -263,6 +263,10 @@ async function initRecords() {
           if (doc.sections[type]) available.push({...item,question_type:type,pdf_page:doc.sections[type].pdf_page});
         }
       } else if (doc.bulletin_pdf_page) available.push(item);
+      else for(const b of doc.bulletins||[]){
+        if(docs.some(other=>other.bulletin_pdf_page && other.sitting_date===b.sitting_date))continue;
+        available.push({doc:{...doc,sitting:b.sitting,sitting_date:b.sitting_date,bulletin_pdf_page:b.pdf_page},sitting_date:b.sitting_date});
+      }
     }
     available.sort((a,b)=>b.sitting_date.localeCompare(a.sitting_date));
   } catch { error = true; available = []; }

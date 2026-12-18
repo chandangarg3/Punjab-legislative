@@ -237,6 +237,8 @@ def main():
     out = ROOT / "private" / "review"
     out.mkdir(parents=True, exist_ok=True)
     for source in json.loads((ROOT / "data/sources.json").read_text()):
+        if source["kind"] == "unedited_debate" and "starred" not in source["sections"]:
+            continue
         if source["kind"] not in {"debate_with_bulletin", "session_resume", "unedited_debate"}:
             continue
         result = packet(source, ROOT)

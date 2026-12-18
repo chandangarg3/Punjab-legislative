@@ -133,3 +133,23 @@ class ReleaseTests(unittest.TestCase):
         files = routes()
         self.assertIn("/web/index.html", files)
         self.assertFalse(any(p.startswith(("/raw/", "/review/", "/staging/", "/private/", "/scripts/")) for p in files))
+
+
+class SessionBulletins(unittest.TestCase):
+    def setUp(self):
+        self.bundle = dict(SOURCE, kind="session_digest", edition="session_report",
+                           sitting_date="2025-03-03", sections={"figures": dict(pdf_page=2, printed_page=1)},
+                           bulletins=[
+                               dict(sitting=1, sitting_date="2025-03-02", pdf_page=4, last_pdf_page=6, printed_page=3),
+                               dict(sitting=2, sitting_date="2025-03-03", pdf_page=7, last_pdf_page=9, printed_page=6)])
+
+    def test_ordered_sitting_ranges(self):
+        self.assertFalse(registry_errors([self.bundle]))
+        for changed in (dict(sitting=1), dict(pdf_page=6), dict(last_pdf_page=999),
+                        dict(printed_page=0), dict(sitting_date="2025-03-05"), dict(sitting_date="2025-03-02")):
+            first, last = self.bundle["bulletins"]
+            self.assertTrue(registry_errors([dict(self.bundle, bulletins=[first, dict(last, **changed)])]))
+
+    def test_register_has_distinct_physical_editions(self):
+        hashes = [s["sha256"] for s in DOCS if s["kind"] != "portal"]
+        self.assertEqual(len(set(hashes)), len(hashes))

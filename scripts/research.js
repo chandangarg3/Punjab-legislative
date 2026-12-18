@@ -201,7 +201,8 @@ async function pageView(host){
   const form=element('form','pageForm'),term=element('input'),when=element('select'),go=element('button','primary',say('Search','ਖੋਜੋ'));
   term.type='search';term.maxLength=160;term.placeholder=say('Try ਪਾਣੀ, ਸੜਕ or 1662','ਪਾਣੀ, ਸੜਕ ਜਾਂ 1662 ਲੱਭੋ');term.setAttribute('aria-label',h.textContent);
   term.value=new URLSearchParams(location.search).get('q')||'';
-  const options=laws?library.map(r=>String(r.year)):(collection==='questions'?available:library).map(r=>r.sitting_date);
+  const options=laws?library.map(r=>String(r.year)):(collection==='questions'?available:library)
+    .flatMap(r=>r.bulletins?r.bulletins.map(b=>b.sitting_date):[r.sitting_date]).sort().reverse();
   const dates=[...new Set(options)];
   when.append(new Option(laws?t('years'):say('All sittings','ਸਾਰੀਆਂ ਬੈਠਕਾਂ'),''),
     ...dates.map(d=>new Option(laws?d:dateText({sitting_date:d}),d)));
@@ -216,7 +217,7 @@ async function pageView(host){
   const meta=element('p','scopeNote'),status=element('h2','found'),matches=element('div','pageMatches');
   status.setAttribute('role','status');
   meta.textContent=say('Selected Question Hour pages and annexures. OCR can miss or misread words. Links open Punjab Vidhan Sabha reports on NeVA.','ਚੁਣੇ ਪੰਨੇ ਅਤੇ ਅੰਤਿਕਾਵਾਂ। ਮਸ਼ੀਨੀ ਪੜ੍ਹਤ ਵਿੱਚ ਸ਼ਬਦ ਗ਼ਲਤ ਜਾਂ ਗੁੰਮ ਹੋ ਸਕਦੇ ਹਨ। ਲਿੰਕ ਨੇਵਾ ਉੱਤੇ ਪੰਜਾਬ ਵਿਧਾਨ ਸਭਾ ਦੀਆਂ ਰਿਪੋਰਟਾਂ ਖੋਲ੍ਹਦੇ ਹਨ।');
-  if(collection==='reports')meta.textContent=say('Full reports include other business and bulletins. OCR supplements selected sections. Links open NeVA.','ਪੂਰੀਆਂ ਰਿਪੋਰਟਾਂ ਵਿੱਚ ਹੋਰ ਕਾਰਵਾਈ ਅਤੇ ਬੁਲੇਟਿਨ ਸ਼ਾਮਲ ਹਨ। ਲਿੰਕ ਨੇਵਾ ’ਤੇ ਖੁੱਲ੍ਹਣਗੇ।');
+  if(collection==='reports')meta.textContent=say('Dates filter daily bulletins within session reports. Clear the date to include the full session. OCR covers selected pages. Links open NeVA.','ਮਿਤੀ ਚੁਣਨ ਉੱਤੇ ਇਜਲਾਸ ਦੀ ਰਿਪੋਰਟ ਵਿੱਚੋਂ ਉਸ ਦਿਨ ਦਾ ਬੁਲੇਟਿਨ ਮਿਲੇਗਾ। ਪੂਰੇ ਇਜਲਾਸ ਲਈ ਮਿਤੀ ਹਟਾਓ। ਮਸ਼ੀਨੀ ਪੜ੍ਹਤ ਚੋਣਵੇਂ ਪੰਨਿਆਂ ਉੱਤੇ ਹੈ। ਲਿੰਕ ਨੇਵਾ ’ਤੇ ਖੁੱਲ੍ਹਣਗੇ।');
   if(laws){
     explain.textContent=say('Search the English wording of selected Acts by keyword or number. All search terms must occur on the same page. For legal use, check the Gazette and subsequent amendments.','ਚੁਣੇ ਕਾਨੂੰਨਾਂ ਵਿੱਚ ਅੰਗਰੇਜ਼ੀ ਸ਼ਬਦ ਜਾਂ ਨੰਬਰ ਲੱਭੋ। ਸਾਰੇ ਸ਼ਬਦ ਇੱਕੋ ਪੰਨੇ ’ਤੇ ਹੋਣੇ ਚਾਹੀਦੇ ਹਨ। ਕਾਨੂੰਨੀ ਵਰਤੋਂ ਲਈ ਗਜ਼ਟ ਤੇ ਸੋਧਾਂ ਵੇਖੋ।');
     term.placeholder=say('Try education, infrastructure or water','education, infrastructure ਜਾਂ water ਲੱਭੋ');
@@ -242,12 +243,14 @@ async function pageView(host){
         index.get(row.sha256).push(row);
       }
       for(const d of library){
-        if(date&&(laws?String(d.year):d.sitting_date)!==date)continue;
-        const found=index.get(d.sha256)||[];
+        const section=date&&d.bulletins?.find(b=>b.sitting_date===date);
+        if(date&&!section&&(laws?String(d.year):d.sitting_date)!==date)continue;
+        let found=index.get(d.sha256)||[];
+        if(section)found=found.filter(f=>f.pdf_page>=section.pdf_page&&f.pdf_page<=section.last_pdf_page);
         if(!found.length)continue;
         total+=found.length;sittings++;
         const box=element('article','pageResult'),head=element('div'),nums=element('div','numbers');
-        const title=laws?d.title:dateText(d);
+        const title=laws?d.title:section?dateText(section):documentLabel(d);
         head.append(element('h3','',title),element('small','',(laws?d.year:t(d.edition))+' · '+found.length+' '+say(found.length===1?'page':'pages','ਪੰਨੇ')));
         if(!laws&&available.some(row=>row.source_id===d.id))head.append(browse({date:d.sitting_date},say('Look up questions →','ਇਸ ਬੈਠਕ ਦੇ ਸਵਾਲ →')));
         if(laws){
@@ -262,7 +265,7 @@ async function pageView(host){
         }
         box.append(head,nums);matches.append(box);
       }
-      status.textContent=total+' '+say(total===1?'PDF page':'PDF pages','ਪੀਡੀਐਫ਼ ਪੰਨੇ')+'  ·  '+sittings+' '+(laws?say(sittings===1?'document':'documents','ਦਸਤਾਵੇਜ਼'):say(sittings===1?'sitting':'sittings','ਬੈਠਕਾਂ'));
+      status.textContent=total+' '+say(total===1?'PDF page':'PDF pages','ਪੀਡੀਐਫ਼ ਪੰਨੇ')+'  ·  '+sittings+' '+(collection!=='questions'?say(sittings===1?'document':'documents','ਦਸਤਾਵੇਜ਼'):say(sittings===1?'sitting':'sittings','ਬੈਠਕਾਂ'));
       if(!total)matches.append(element('p','empty',say('No matches here. Try one word or another spelling.','ਕੋਈ ਮੇਲ ਨਹੀਂ ਮਿਲਿਆ। ਇੱਕ ਸ਼ਬਦ ਜਾਂ ਹੋਰ ਸ਼ਬਦ ਜੋੜ ਵਰਤੋ।')));
     }catch{if(sequence===revision&&job===searchRun)status.textContent=t('failure');}
   }

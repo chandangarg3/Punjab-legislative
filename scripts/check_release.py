@@ -39,7 +39,7 @@ def registry_errors(sources):
             pages = src["page_count"]
             editions = {"debate": "official_report", "debate_with_bulletin": "official_report",
                         "session_resume": "session_report", "session_digest": "session_report",
-                        "daily_bulletin": "punjabi_bulletin",
+                        "daily_bulletin": "punjabi_bulletin", "english_bulletin": "english_bulletin",
                         "unedited_debate": "unedited"}
             if (type(pages) is not int or src["assembly"] not in range(12, 17) or not src["sections"]
                     or src["edition"] != editions[src["kind"]]):
@@ -51,6 +51,20 @@ def registry_errors(sources):
                     if src["edition"] == "official_report" and key != "annexure":
                         raise ValueError
                 elif not page_number(pos["printed_page"], pages):
+                    raise ValueError
+            if "bulletins" in src:
+                if src["kind"] != "session_digest" or not isinstance(src["bulletins"], list) or not src["bulletins"]:
+                    raise ValueError
+                last_page, last_day = 0, date.min
+                for number, item in enumerate(src["bulletins"], 1):
+                    first, last = item["pdf_page"], item["last_pdf_page"]
+                    day = date.fromisoformat(item["sitting_date"])
+                    if (not page_number(first, pages) or not page_number(last, pages) or
+                            not page_number(item["printed_page"], pages) or item["sitting"] != number or
+                            not last_page < first <= last or day <= last_day):
+                        raise ValueError
+                    last_page, last_day = last, day
+                if last_day.isoformat() != src["sitting_date"]:
                     raise ValueError
             if "bulletin" in src["sections"] or src["kind"] == "debate_with_bulletin":
                 if src["sections"]["bulletin"]["pdf_page"] != src["bulletin_pdf_page"]:

@@ -12,6 +12,12 @@ const labels = {
   business: ['Legislative business','ਵਿਧਾਨਕ ਕੰਮਕਾਜ'],
   figures: ['Session question figures','ਇਜਲਾਸ ਦੇ ਸਵਾਲਾਂ ਦੇ ਅੰਕੜੇ'],
   punjabi_bulletin: ['Punjabi bulletin','ਪੰਜਾਬੀ ਬੁਲੇਟਿਨ'],
+  english_bulletin: ['English bulletin','ਅੰਗਰੇਜ਼ੀ ਬੁਲੇਟਿਨ'],
+  papers: ['Papers laid before the House','ਸਦਨ ਵਿੱਚ ਪੇਸ਼ ਕਾਗਜ਼ਾਤ'],
+  address: ['Governor’s address','ਰਾਜਪਾਲ ਦਾ ਭਾਸ਼ਣ'],
+  rehabilitation: ['Discussion on rehabilitation in Punjab','ਪੰਜਾਬ ਵਿੱਚ ਮੁੜ ਵਸੇਬੇ ਬਾਰੇ ਚਰਚਾ'],
+  confidence: ['Confidence motion','ਭਰੋਸੇ ਦਾ ਮਤਾ'],
+  resolution: ['Official resolution','ਸਰਕਾਰੀ ਮਤਾ'],
   session_report: ['Session report','ਇਜਲਾਸ ਦੀ ਰਿਪੋਰਟ'],
   title: ['Assembly records','ਵਿਧਾਨ ਸਭਾ ਦੇ ਰਿਕਾਰਡ'],
   lead: ['Explore questions, government replies and bulletins from selected sittings of the Punjab Legislative Assembly.','ਪੰਜਾਬ ਵਿਧਾਨ ਸਭਾ ਦੀਆਂ ਚੋਣਵੀਆਂ ਬੈਠਕਾਂ ਦੇ ਸਵਾਲ, ਸਰਕਾਰੀ ਜਵਾਬ ਅਤੇ ਬੁਲੇਟਿਨ ਵੇਖੋ।'],
@@ -112,9 +118,11 @@ function dateText(doc, lang = pa) {
   return new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(doc.sitting_date));
 }
 const pageText = s => t('pdf') + ' ' + s.pdf_page + (s.printed_page ? ' · ' + t('printed') + ' ' + s.printed_page : '');
-const title = item => item.name ? item.name[pa] : t(item.type);
+const title = item => item.sitting_date ? t(item.type)+' '+item.sitting+' · '+dateText(item) : item.name ? item.name[pa] : t(item.type);
+const documentLabel = (doc, lang=pa) => doc.bulletins
+  ? dateText(doc.bulletins[0],lang)+' – '+dateText(doc,lang) : dateText(doc,lang);
 const target = (doc, item) => doc.url + '#page=' + item.pdf_page;
-const citation = (doc, item) => ['Punjab Vidhan Sabha', dateText(doc), t(doc.edition),
+const citation = (doc, item) => ['Punjab Vidhan Sabha', item?.sitting_date ? dateText(item) : documentLabel(doc), t(doc.edition),
   item && title(item), item && pageText(item), item ? target(doc,item) : doc.url].filter(Boolean).join(' · ');
 function element(tag, cls = '', value = '') {
   const node = document.createElement(tag);
@@ -159,7 +167,7 @@ function persist(message) {
 }
 function edit(doc, item) {
   editKey = item.key;
-  $('reference').textContent = [dateText(doc),title(item),pageText(item)].join(' · ');
+  $('reference').textContent = [item.sitting_date?dateText(item):documentLabel(doc),title(item),pageText(item)].join(' · ');
   for (const key of ['observation','followUp','evidence']) $(key).value = saved.get(editKey)?.[key] || '';
   $('editor').showModal();
 }
@@ -178,7 +186,7 @@ function exportNotes() {
     'sha256','personal_observation','follow_up','supporting_url']];
   for (const d of docs) for (const s of d.items) {
     const note = saved.get(s.key);
-    if (note) lines.push([d.sitting_date,d.edition,title(s),s.pdf_page,s.printed_page,target(d,s),d.sha256,
+    if (note) lines.push([s.sitting_date||d.sitting_date,d.edition,title(s),s.pdf_page,s.printed_page,target(d,s),d.sha256,
       note.observation,note.followUp,note.evidence]);
   }
   const cell = value => {
@@ -230,7 +238,7 @@ function card(doc,items,open) {
   const symbol = element('div','doc');
   symbol.append(icon('calendar'));
   const meta = [t('term')+' '+doc.assembly,t('session')+' '+doc.session,doc.sitting && t('sitting')+' '+doc.sitting,doc.page_count+' '+t('pages')];
-  text.append(element('h3','',dateText(doc)), element('div','meta',meta.filter(Boolean).join(' · ')));
+  text.append(element('h3','',documentLabel(doc)), element('div','meta',meta.filter(Boolean).join(' · ')));
   summary.append(symbol,text,element('span','badge'+(doc.edition==='unedited'?' draft':''),t(doc.edition)),icon('down'));
   const rows = element('div','rows');
   for (const item of items) rows.append(pageRow(doc,item));
@@ -249,7 +257,8 @@ function matches(doc, item, q, section) {
   if (topic && topic !== item.topic) return false;
   if (section && section !== item.type) return false;
   if (item.topic && !topic && !q && !savedOnly && !section) return false;
-  const terms = [doc.sitting_date,dateText(doc,0),dateText(doc,1),...labels[doc.edition],
+  const rowDate=item.sitting_date?item:doc;
+  const terms = [rowDate.sitting_date,dateText(rowDate,0),dateText(rowDate,1),...labels[doc.edition],
     ...labels[item.type],item.name?.join(' '),item.topic && guides[item.topic].name.join(' '),
     'assembly '+doc.assembly, 'session '+doc.session,doc.sitting && 'sitting '+doc.sitting, pageText(item)];
   const haystack = terms.join(' ').normalize().toLowerCase();
@@ -281,7 +290,7 @@ function render(keepOpen = false) {
     $('list').append(card(doc,items,keepOpen ? open.has(doc.id) : filtering || count === 0));
     count++;
   }
-  $('count').textContent = count + (pa ? ' ਬੈਠਕਾਂ' : count === 1 ? ' sitting' : ' sittings');
+  $('count').textContent = count + (pa ? ' ਦਸਤਾਵੇਜ਼' : count === 1 ? ' document' : ' documents');
   if (!count) $('list').append(element('p','empty',t(failed ? 'failure' : savedOnly && !saved.size ? 'noSaved' : 'empty')));
   if (failed) $('count').textContent = '—';
 }
@@ -314,7 +323,7 @@ function translate() {
   const years = [...new Set(docs.map(d => d.sitting_date.slice(0,4)))];
   $('year').replaceChildren(new Option(t('years'),''), ...years.map(y => new Option(y,y)));
   $('year').value = year;
-  const types = ['starred','unstarred','rule38','bulletin','annexure','budget','figures','business','guide'];
+  const types = ['starred','unstarred','rule38','bulletin','annexure','budget','figures','business','address','papers','rehabilitation','confidence','resolution','guide'];
   $('section').replaceChildren(new Option(t('sections'),''), ...types.map(k => new Option(t(k),k)));
   $('section').value = section;
   $('topics').replaceChildren();
@@ -335,6 +344,7 @@ function loadRegistry(data) {
   for (const d of docs) {
     if (!/^https:\/\/cms\.neva\.gov\.in\/NeVA\/PB\/FileStructures\/Notices\/[a-f0-9-]{36}\.pdf$/.test(d.url)) throw Error('Unknown source');
     d.items = Object.entries(d.sections).map(([type,s]) => ({...s,type,key:d.sha256+'-'+type}));
+    for(const b of d.bulletins||[])d.items.push({...b,type:'bulletin',key:d.sha256+'-bulletin-'+b.sitting_date});
   }
   for (const [topic,guide] of Object.entries(guides)) {
     for (const [date,pdf_page,printed_page,...name] of guide.links) {

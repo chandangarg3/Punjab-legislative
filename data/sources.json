@@ -459,5 +459,225 @@
       }
     },
     "bulletin_pdf_page": 1
+  },
+  {
+    "id": "unedited-2025-09-26",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/1abc2fdf-317b-40c2-b6be-59f4ca96b7ff.pdf",
+    "kind": "unedited_debate",
+    "sitting_date": "2025-09-26",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 9,
+    "sitting": 6,
+    "edition": "unedited",
+    "page_count": 122,
+    "sha256": "4cecb61ca996d5800ef7e5c285bb5151273b6c44ba3f53e46359476a1738cc65",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "papers": {
+        "pdf_page": 4,
+        "printed_page": 4
+      },
+      "rehabilitation": {
+        "pdf_page": 8,
+        "printed_page": 8
+      }
+    }
+  },
+  {
+    "id": "unedited-2026-03-06",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/79263a93-3597-431c-975b-2ca34e1496e8.pdf",
+    "kind": "unedited_debate",
+    "sitting_date": "2026-03-06",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": null,
+    "edition": "unedited",
+    "page_count": 34,
+    "sha256": "f1927c84232865d2a4b5915c76d14a66ce25ac5132bd0469a0765199d93bda18",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "address": {
+        "pdf_page": 4,
+        "printed_page": 4
+      }
+    }
+  },
+  {
+    "id": "unedited-2026-04-13",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/10c368f2-48f6-4d50-b057-820194cc8657.pdf",
+    "kind": "unedited_debate",
+    "sitting_date": "2026-04-13",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": null,
+    "edition": "unedited",
+    "page_count": 65,
+    "sha256": "b54b7bf2a7b72f9b0dff0ddbe69f0d8adf3549989a8896e7a9968ca9d5910863",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "papers": {
+        "pdf_page": 5,
+        "printed_page": 5
+      },
+      "business": {
+        "pdf_page": 8,
+        "printed_page": 8
+      }
+    }
+  },
+  {
+    "id": "unedited-2026-05-01",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/bc7bad5b-a6c5-4c5a-8740-ea1d4e31af9f.pdf",
+    "kind": "unedited_debate",
+    "sitting_date": "2026-05-01",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": 9,
+    "edition": "unedited",
+    "page_count": 107,
+    "sha256": "7720f91114505ba5701bee2248713ded6dc52ca53a25a3271fe5bb1d8ca0dbcf",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "papers": {
+        "pdf_page": 5,
+        "printed_page": 5
+      },
+      "confidence": {
+        "pdf_page": 78,
+        "printed_page": 78
+      },
+      "business": {
+        "pdf_page": 96,
+        "printed_page": 96
+      }
+    }
+  },
+  {
+    "id": "unedited-2026-12-16",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/acb363b3-91a7-40f0-af09-cef32b63f2ee.pdf",
+    "kind": "unedited_debate",
+    "sitting_date": "2026-12-16",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 13,
+    "sitting": 10,
+    "edition": "unedited",
+    "page_count": 85,
+    "sha256": "227609572ef4b0a6ad8c6c515f4f6104f8f1595b702ee4d0f71645698d44a513",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "papers": {
+        "pdf_page": 4,
+        "printed_page": 4
+      },
+      "resolution": {
+        "pdf_page": 6,
+        "printed_page": 6
+      }
+    }
+  },
+  {
+    "id": "english-bulletin-2026-05-01",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/635c7efb-67f0-4c92-8e62-503426dae31e.pdf",
+    "kind": "english_bulletin",
+    "sitting_date": "2026-05-01",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 12,
+    "sitting": 9,
+    "edition": "english_bulletin",
+    "page_count": 7,
+    "sha256": "84288c1b5c9bd3a7d1a415e4b21b55f654cc18fe0bdb6cd92f209f0ad5255e59",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "bulletin": {
+        "pdf_page": 1,
+        "printed_page": null
+      },
+      "confidence": {
+        "pdf_page": 4,
+        "printed_page": 4
+      },
+      "business": {
+        "pdf_page": 5,
+        "printed_page": 5
+      }
+    },
+    "bulletin_pdf_page": 1
+  },
+  {
+    "id": "session-report-2025-09-29",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/eaa90131-dbe5-4649-8536-b0c4776431f6.pdf",
+    "kind": "session_digest",
+    "sitting_date": "2025-09-29",
+    "reuse_status": "unknown",
+    "assembly": 16,
+    "session": 9,
+    "sitting": null,
+    "edition": "session_report",
+    "page_count": 103,
+    "sha256": "785f59f9a066761c873b22bd1ae0af700d5346070c3152ebc349dc4eaaf90913",
+    "links_checked_on": "2026-12-18",
+    "sections": {
+      "figures": {
+        "pdf_page": 50,
+        "printed_page": 30
+      }
+    },
+    "bulletins": [
+      {
+        "sitting": 1,
+        "sitting_date": "2025-05-05",
+        "pdf_page": 63,
+        "printed_page": 43,
+        "last_pdf_page": 68
+      },
+      {
+        "sitting": 2,
+        "sitting_date": "2025-07-10",
+        "pdf_page": 69,
+        "printed_page": 49,
+        "last_pdf_page": 69
+      },
+      {
+        "sitting": 3,
+        "sitting_date": "2025-07-11",
+        "pdf_page": 70,
+        "printed_page": 50,
+        "last_pdf_page": 77
+      },
+      {
+        "sitting": 4,
+        "sitting_date": "2025-07-14",
+        "pdf_page": 78,
+        "printed_page": 58,
+        "last_pdf_page": 79
+      },
+      {
+        "sitting": 5,
+        "sitting_date": "2025-07-15",
+        "pdf_page": 80,
+        "printed_page": 60,
+        "last_pdf_page": 83
+      },
+      {
+        "sitting": 6,
+        "sitting_date": "2025-09-26",
+        "pdf_page": 84,
+        "printed_page": 64,
+        "last_pdf_page": 88
+      },
+      {
+        "sitting": 7,
+        "sitting_date": "2025-09-29",
+        "pdf_page": 89,
+        "printed_page": 69,
+        "last_pdf_page": 98
+      }
+    ]
   }
 ]
