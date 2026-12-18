@@ -16,7 +16,7 @@ Open http://127.0.0.1:3000/web/ in a browser. No packages, credentials or source
 
 ## Current scope
 
-The library indexes selected documents in the 16th Assembly. Its topic guides are starting points for research. It does not judge representatives, verify policy outcomes or count all Assembly activity. English and Punjabi navigation labels are editorial aids. Consult the original for exact wording.
+The [archive](web/archive.html) tracks coverage from 2002 through 2026. The library links to selected reports from the 15th and 16th Assemblies. The [historical workflow](docs/history.md) adds a local election directory, a session comparison, Bills and an Act catalogue to the owner preview. Its topic guides are starting points for research. It does not judge representatives, verify policy outcomes or count all Assembly activity. English and Punjabi navigation labels are editorial aids. Consult the original for exact wording.
 
 The public question and sitting datasets are empty pending human review, reuse permission and owner approval. The default preview serves section links while records await clearance. There is no public deployment workflow.
 

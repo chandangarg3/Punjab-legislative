@@ -28,3 +28,7 @@ The tool keeps OCR readings separate by document and model digest under staging/
 ## Approval
 
 Use the [review template](review-template.md) in private. Check the full page span and any related order paper, later sitting or annexure. Record the reviewer, time spent, corrections, source evidence and unresolved discrepancies. Resolve rights and receive explicit editorial approval separately. No script publishes candidates or elevates a page check to verification.
+
+## Additional formats
+
+The 2018 session report yields a daily table without generating any individual question entries. The August 2026 editions include a separate star glyph, a number without a visible star in the starred section and an annexure without a printed number. The parser flags uncertain classifications and keeps absent page numbers null. Check the image and the complete question list before confirming a type. A reference pointing to another sitting remains separate.

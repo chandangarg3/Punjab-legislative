@@ -245,3 +245,12 @@ html[lang=pa] h1 {font-size:clamp(36px,4.5vw,62px)}
   .records #typeLabel:not([hidden]) {flex-basis:49%}
   .records .tools {justify-content:space-between}
 }
+.history-link {display:flex;align-items:center;gap:6px;margin-bottom:25px;border:1px solid #ced9c8;border-radius:8px;padding:15px 18px;background:#edf0e3;font-weight:650;text-decoration:none}
+.history-link .icon, #relations a {margin-left:auto}
+#relations {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:-18px;font-size:14px}
+#relations select {max-width:100%;padding:10px 14px;border:1px solid var(--rule);border-radius:6px;background:white}
+.entry .rel {margin:6px 0;font-size:13px;color:var(--muted);text-transform:none}
+@media(max-width:650px) {
+  #relations select {width:100%}
+  #relations a {display:none}
+}

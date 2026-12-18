@@ -6,7 +6,13 @@ const labels = {
   questions: ['Questions','ਸਵਾਲ'],
   statistics: ['Sitting statistics','ਬੈਠਕ ਦੇ ਅੰਕੜੇ'],
   method: ['Methodology','ਖੋਜ ਵਿਧੀ'],
-  assembly: ['16th Punjab Vidhan Sabha','16ਵੀਂ ਪੰਜਾਬ ਵਿਧਾਨ ਸਭਾ'],
+  assembly: ['Punjab Vidhan Sabha · India','ਪੰਜਾਬ ਵਿਧਾਨ ਸਭਾ · ਭਾਰਤ'],
+  archive: ['Archive','ਪੁਰਾਲੇਖ'],
+  term: ['Assembly','ਵਿਧਾਨ ਸਭਾ'],
+  business: ['Legislative business','ਵਿਧਾਨਕ ਕੰਮਕਾਜ'],
+  figures: ['Session question figures','ਇਜਲਾਸ ਦੇ ਸਵਾਲਾਂ ਦੇ ਅੰਕੜੇ'],
+  punjabi_bulletin: ['Punjabi bulletin','ਪੰਜਾਬੀ ਬੁਲੇਟਿਨ'],
+  session_report: ['Session report','ਇਜਲਾਸ ਦੀ ਰਿਪੋਰਟ'],
   title: ['Assembly records','ਵਿਧਾਨ ਸਭਾ ਦੇ ਰਿਕਾਰਡ'],
   lead: ['Explore questions, government replies and bulletins from selected sittings of the Punjab Legislative Assembly.','ਪੰਜਾਬ ਵਿਧਾਨ ਸਭਾ ਦੀਆਂ ਚੋਣਵੀਆਂ ਬੈਠਕਾਂ ਦੇ ਸਵਾਲ, ਸਰਕਾਰੀ ਜਵਾਬ ਅਤੇ ਬੁਲੇਟਿਨ ਵੇਖੋ।'],
   search: ['Search dates, topics or sections','ਮਿਤੀ, ਵਿਸ਼ਾ ਜਾਂ ਭਾਗ ਲੱਭੋ'],
@@ -21,7 +27,7 @@ const labels = {
   useText: ['Check the printed page when citing a reply. Save a page to add your own follow-up notes.','ਜਵਾਬ ਦਾ ਹਵਾਲਾ ਦੇਣ ਵੇਲੇ ਛਪਿਆ ਪੰਨਾ ਵੇਖੋ। ਆਪਣੇ ਨੋਟ ਲਿਖਣ ਲਈ ਪੰਨਾ ਸਾਂਭੋ।'],
   learn: ['How to verify a source','ਸਰੋਤ ਦੀ ਜਾਂਚ ਕਿਵੇਂ ਕਰੀਏ'],
   what: ['Source coverage','ਸਰੋਤਾਂ ਦਾ ਦਾਇਰਾ'],
-  coverage: ['This library links to five selected documents on Punjab NeVA. It covers parts of two sessions. The unedited debate is for research only. Topic guides are editorial aids. Missing links do not imply a lack of activity.','ਇੱਥੇ ਪੰਜਾਬ ਨੀਵਾ ਦੇ ਦੋ ਇਜਲਾਸਾਂ ਦੇ ਪੰਜ ਚੋਣਵੇਂ ਦਸਤਾਵੇਜ਼ ਹਨ। ਬਿਨਾਂ ਸੰਪਾਦਨ ਵਾਲੀ ਬਹਿਸ ਸਿਰਫ਼ ਖੋਜ ਲਈ ਹੈ। ਵਿਸ਼ੇ ਲੱਭਣ ਵਿੱਚ ਮਦਦ ਲਈ ਚੁਣੇ ਗਏ ਹਨ। ਲਿੰਕ ਨਾ ਹੋਣ ਦਾ ਮਤਲਬ ਇਹ ਨਹੀਂ ਕਿ ਕੋਈ ਕਾਰਵਾਈ ਨਹੀਂ ਹੋਈ।'],
+  coverage: ['Selected documents from the 15th and 16th Assemblies. Unedited debates are for research only. Check the archive for coverage by year. A missing record does not establish that no business took place.','15ਵੀਂ ਤੇ 16ਵੀਂ ਵਿਧਾਨ ਸਭਾ ਦੇ ਚੁਣੇ ਦਸਤਾਵੇਜ਼। ਅਣਸੋਧੀ ਬਹਿਸ ਸਿਰਫ਼ ਖੋਜ ਲਈ ਹੈ। ਸਾਲ ਅਨੁਸਾਰ ਰਿਕਾਰਡ ਪੁਰਾਲੇਖ ਵਿੱਚ ਵੇਖੋ। ਰਿਕਾਰਡ ਦੀ ਘਾਟ ਦਾ ਮਤਲਬ ਇਹ ਨਹੀਂ ਕਿ ਕਾਰਵਾਈ ਨਹੀਂ ਹੋਈ।'],
   how: ['Checking a reply','ਜਵਾਬ ਦੀ ਜਾਂਚ'],
   explain: ['Open the PDF at the linked page. Compare the question with the reply, including any annexure. A government statement alone cannot establish an outcome. Check a later report for the same place, period and unit.','ਦਿੱਤੇ ਪੰਨੇ ਉੱਤੇ ਪੀਡੀਐੱਫ ਖੋਲ੍ਹੋ। ਸਵਾਲ, ਜਵਾਬ ਅਤੇ ਅੰਤਿਕਾ ਦੀ ਤੁਲਨਾ ਕਰੋ। ਸਰਕਾਰੀ ਬਿਆਨ ਨਾਲ ਹੀ ਨਤੀਜਾ ਸਾਬਤ ਨਹੀਂ ਹੁੰਦਾ। ਉਸੇ ਥਾਂ, ਸਮੇਂ ਅਤੇ ਇਕਾਈ ਦੀ ਬਾਅਦ ਦੀ ਰਿਪੋਰਟ ਵੇਖੋ।'],
   why: ['Reuse & corrections','ਮੁੜ ਵਰਤੋਂ ਅਤੇ ਸੁਧਾਰ'],
@@ -105,7 +111,7 @@ function dateText(doc, lang = pa) {
   if (lang) return [d,months[m-1],y].join(' ');
   return new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(new Date(doc.sitting_date));
 }
-const pageText = s => t('pdf') + ' ' + s.pdf_page + ' · ' + t('printed') + ' ' + s.printed_page;
+const pageText = s => t('pdf') + ' ' + s.pdf_page + (s.printed_page ? ' · ' + t('printed') + ' ' + s.printed_page : '');
 const title = item => item.name ? item.name[pa] : t(item.type);
 const target = (doc, item) => doc.url + '#page=' + item.pdf_page;
 const citation = (doc, item) => ['Punjab Vidhan Sabha', dateText(doc), t(doc.edition),
@@ -223,7 +229,7 @@ function card(doc,items,open) {
   details.id = doc.id;
   const symbol = element('div','doc');
   symbol.append(icon('calendar'));
-  const meta = [t('session')+' '+doc.session,doc.sitting && t('sitting')+' '+doc.sitting,doc.page_count+' '+t('pages')];
+  const meta = [t('term')+' '+doc.assembly,t('session')+' '+doc.session,doc.sitting && t('sitting')+' '+doc.sitting,doc.page_count+' '+t('pages')];
   text.append(element('h3','',dateText(doc)), element('div','meta',meta.filter(Boolean).join(' · ')));
   summary.append(symbol,text,element('span','badge'+(doc.edition==='unedited'?' draft':''),t(doc.edition)),icon('down'));
   const rows = element('div','rows');
@@ -245,7 +251,7 @@ function matches(doc, item, q, section) {
   if (item.topic && !topic && !q && !savedOnly && !section) return false;
   const terms = [doc.sitting_date,dateText(doc,0),dateText(doc,1),...labels[doc.edition],
     ...labels[item.type],item.name?.join(' '),item.topic && guides[item.topic].name.join(' '),
-    'session '+doc.session,doc.sitting && 'sitting '+doc.sitting, pageText(item)];
+    'assembly '+doc.assembly, 'session '+doc.session,doc.sitting && 'sitting '+doc.sitting, pageText(item)];
   const haystack = terms.join(' ').normalize().toLowerCase();
   if (item.type === 'unstarred' && /\bstarred\b/.test(q)) return false;
   return q.split(/\s+/).every(word => haystack.includes(word));
@@ -284,7 +290,7 @@ function reset() {
   savedOnly = false;
 }
 function commonLabels() {
-  for (const a of document.querySelectorAll('header a[href*=".html"]')) {
+  for (const a of document.querySelectorAll('header a[href*=".html"], .history-link, #relations a')) {
     const url = new URL(a.href);
     if (pa) url.searchParams.set('lang','pa');
     else url.searchParams.delete('lang');
@@ -308,7 +314,7 @@ function translate() {
   const years = [...new Set(docs.map(d => d.sitting_date.slice(0,4)))];
   $('year').replaceChildren(new Option(t('years'),''), ...years.map(y => new Option(y,y)));
   $('year').value = year;
-  const types = ['starred','unstarred','rule38','bulletin','annexure','budget','guide'];
+  const types = ['starred','unstarred','rule38','bulletin','annexure','budget','figures','business','guide'];
   $('section').replaceChildren(new Option(t('sections'),''), ...types.map(k => new Option(t(k),k)));
   $('section').value = section;
   $('topics').replaceChildren();

@@ -37,16 +37,24 @@ def registry_errors(sources):
             date.fromisoformat(src["links_checked_on"])
             date.fromisoformat(src["sitting_date"])
             pages = src["page_count"]
-            if type(pages) is not int or src["assembly"] != 16 or not src["sections"]:
+            editions = {"debate": "official_report", "debate_with_bulletin": "official_report",
+                        "session_resume": "session_report", "session_digest": "session_report",
+                        "daily_bulletin": "punjabi_bulletin",
+                        "unedited_debate": "unedited"}
+            if (type(pages) is not int or src["assembly"] not in range(12, 17) or not src["sections"]
+                    or src["edition"] != editions[src["kind"]]):
                 raise ValueError
-            for pos in src["sections"].values():
-                if not all(page_number(pos[k], pages) for k in ("pdf_page", "printed_page")):
+            for key, pos in src["sections"].items():
+                if not page_number(pos["pdf_page"], pages):
                     raise ValueError
-            if src["kind"] == "debate_with_bulletin":
+                if pos["printed_page"] is None:
+                    if src["edition"] == "official_report" and key != "annexure":
+                        raise ValueError
+                elif not page_number(pos["printed_page"], pages):
+                    raise ValueError
+            if "bulletin" in src["sections"] or src["kind"] == "debate_with_bulletin":
                 if src["sections"]["bulletin"]["pdf_page"] != src["bulletin_pdf_page"]:
                     raise ValueError
-            elif src["kind"] != "unedited_debate" or src["edition"] != "unedited":
-                raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError):
             errors.append(f"Invalid or duplicate source at index {i}")
     return errors
@@ -58,7 +66,8 @@ def release_errors(name, rows, sources):
     errors, seen = [], set()
     for i, row in enumerate(rows):
         src = by_url.get(row["source_url"])
-        if (not src or src["edition"] != "official_report" or src["reuse_status"] != "permitted"
+        if (not src or src["kind"] != "debate_with_bulletin" or src["edition"] != "official_report"
+                or src["reuse_status"] != "permitted" or src["assembly"] != 16
                 or row.get("source_sha256") != src["sha256"] or row["sitting_date"] != src["sitting_date"]
                 or row.get("editorial_status") != "approved"
                 or not all(isinstance(row.get(k), str) and row[k].strip()

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore original Punjab Vidhan Sabha documents by sitting and topic. Follow questions, find government replies and save page citations.">
+  <title>Archive · Punjab Legislative</title>
+  <link rel="stylesheet" href="library.css">
+  <link rel="stylesheet" href="archive.css">
+  <script src="library.js" defer></script>
+  <script src="archive.js" defer></script>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+</head>
+<body data-view="archive">
+  <a href="#browse" class="skip" data-t="skip">Skip to records</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html" lang="en"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 12 12 9 15 2 25 1 29 9 39 12v4H3ZM5 18h5v14H5zm9 0h5v14h-5zm9 0h5v14h-5zm9 0h5v14h-5zM1 34h40v3H1Z" fill="currentColor"/><path d="M14 10h14" stroke="white" stroke-width="1.5"/></svg>Punjab Legislative</a>
+      <nav aria-label="Primary">
+        <a href="index.html" data-t="library">Source library</a>
+        <a href="questions.html" data-t="questions">Questions</a>
+        <a href="sittings.html" data-t="statistics">Sitting statistics</a>
+        <a aria-current="page" href="archive.html" data-t="archive">Archive</a>
+      </nav>
+      <button id="language" lang="pa"><span data-icon="globe"></span><span id="switch">ਪੰਜਾਬੀ</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="masthead">
+      <div class="wrap banner">
+        <div class="intro">
+          <div class="kicker" data-t="era">Punjab Vidhan Sabha · 2002–2026</div>
+          <h1 data-t="historyTitle">Assembly archive</h1>
+          <p id="description"></p>
+        </div>
+        <img src="assembly.svg" alt="" width="640" height="294">
+      </div>
+    </div>
+    <div class="wrap" id="browse">
+      <div id="tabs" hidden></div>
+      <div id="advisory" role="status"></div>
+      <div class="tools" role="search" hidden>
+        <label class="search"><span data-icon="search"></span><input type="search" id="find" autocomplete="off"></label>
+        <select id="period"></select>
+        <select id="party"></select>
+        <button id="reset" data-t="reset"></button>
+      </div>
+      <div class="heading">
+        <h2 id="collection" tabindex="-1"></h2>
+        <span id="total" role="status"></span>
+        <button id="download" hidden><span data-t="export"></span></button>
+      </div>
+      <div id="strip" hidden></div>
+      <div id="table"></div>
+      <div id="pager"></div>
+      <section id="context"></section>
+      <noscript>Enable JavaScript to browse the archive.</noscript>
+    </div>
+  </main>
+  <footer><div class="wrap"><span data-t="independent"></span><a href="index.html#method" data-t="method"></a></div></footer>
+</body>
+</html>

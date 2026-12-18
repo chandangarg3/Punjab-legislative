@@ -13,7 +13,7 @@ async function loadApproved(name) {
     const page = name === 'questions' ? row.source_page : row.pdf_page;
     const key = name === 'questions' ? [row.sitting_date, row.question_type, row.question_number.trim()].join('/') : row.sitting_date;
     const id = name === 'questions' ? row.id : row.sitting_date;
-    if (!src || src.edition !== 'official_report' || src.reuse_status !== 'permitted' ||
+    if (!src || src.kind !== 'debate_with_bulletin' || src.assembly !== 16 || src.edition !== 'official_report' || src.reuse_status !== 'permitted' ||
         !/^https:\/\/cms\.neva\.gov\.in\/NeVA\/PB\/FileStructures\/Notices\/[a-f0-9-]{36}\.pdf$/.test(src.url) ||
         row.source_sha256 !== src.sha256 || !/^[a-f0-9]{64}$/.test(src.sha256) ||
         row.sitting_date !== src.sitting_date || row.review_status !== 'verified' ||

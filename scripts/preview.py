@@ -10,13 +10,38 @@ if __package__:
 else:
     from check_release import ROOT, main as check
 
-PUBLIC = {"web/" + name for name in ("index.html", "assembly.svg", "library.js", "library.css",
-                                     "gate.js", "records.js", "questions.html", "sittings.html")}
+PUBLIC = {"web/" + name for name in ("index.html", "assembly.svg", "mark.svg", "library.js", "library.css",
+                                     "gate.js", "records.js", "archive.html", "archive.css", "archive.js",
+                                     "questions.html", "sittings.html")}
 PUBLIC.update(("data/questions.json", "data/sittings.json", "data/sources.json"))
 
 
-def review_index():
+HISTORY_FIELDS = {
+    "members": ("term", "year", "seat", "name", "place", "party", "delim", "url", "profile"),
+    "sessions": ("term", "session", "year", "label", "starred", "unstarred", "answered",
+                 "supplementary", "rule38", "not_put", "postponed", "url", "supplement"),
+    "bills": ("term", "year", "title", "introduced", "passed", "serial", "url"),
+    "acts": ("year", "title", "url", "listing", "sha256"),
+}
+
+
+def review_history():
+    path = ROOT / "private/history.json"
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text())
+    history = {name: [{key: row[key] for key in fields} for row in data[name]]
+               for name, fields in HISTORY_FIELDS.items()}
+    for session in history["sessions"]:
+        extra = session["supplement"]
+        if extra is not None:
+            session["supplement"] = {k: extra[k] for k in ("starred", "unstarred", "url", "sha256")}
+    return history
+
+
+def review_index(history=None):
     """Page pointers and optional draft labels for the owner. Never serve source text."""
+    winners = {m["seat"]: m for m in (history or {}).get("members", []) if m["year"] == 2022}
     items = []
     path = ROOT / "private/subjects.json"
     subjects = json.loads(path.read_text()) if path.exists() else {}
@@ -30,7 +55,9 @@ def review_index():
             draft = subjects.get(row["id"], {})
             if draft.get("sha256") != source["sha256"]:
                 draft = {}
-            items.append(dict(subject=draft.get("title"), category=draft.get("category"),
+            candidate = winners.get(draft.get("seat2022")) if source["assembly"] == 16 else None
+            items.append(dict(candidate=candidate, portfolio=draft.get("portfolio"),
+                              subject=draft.get("title"), category=draft.get("category"),
                               source_id=source["id"], sha256=source["sha256"],
                               **{k: row.get(k) for k in (
                                   "id", "question_type", "question_number", "pdf_page", "printed_page",
@@ -44,8 +71,10 @@ def routes(with_review=False):
     files = {"/" + key: (ROOT / key).read_bytes() for key in PUBLIC}
     if with_review:
         files["/review/index.html"] = (ROOT / "scripts/review.html").read_bytes()
-        files["/review/pages.json"], files["/review/tables.json"] = review_index()
-        for key in ("/web/questions.html", "/web/sittings.html"):
+        history = review_history()
+        files["/review/history.json"] = json.dumps(history).encode()
+        files["/review/pages.json"], files["/review/tables.json"] = review_index(history)
+        for key in ("/web/questions.html", "/web/sittings.html", "/web/archive.html"):
             files[key] = files[key].replace(b"<body ", b'<body data-private="true" ')
     return files
 

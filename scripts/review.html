@@ -30,6 +30,7 @@
   #status {color:var(--muted);min-height:22px;font-size:13px}
   @media(max-width:640px) {section {display:flex;flex-direction:column} #entries {max-height:175px}article {width:100%;padding:15px}h1 {font-size:32px}}
 </style>
+  <link rel="icon" href="/web/mark.svg" type="image/svg+xml">
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="/web/">Punjab Legislative</a><span class="badge draft">Private review · Unpublished</span></div></header>
@@ -66,7 +67,8 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const flagNames = {reference_only:'Reference only',check_annexure:'Check the annexure',check_number_glyph:'Check number punctuation',
+const flagNames = {star_absent_in_starred_section:'No visible star in the starred section',separate_star:'Star on a separate line',
+  reference_only:'Reference only',check_annexure:'Check the annexure',check_number_glyph:'Check number punctuation',
   check_rule38_heading:'Check Rule 38 heading',resumed_exchange:'Discussion resumed',interruption:'Interruption',locate_response:'Locate reply'};
 let data = [], filtered = [], current, dirty = false;
 const key = 'punjab-legislative:page-checks:v1';
@@ -99,10 +101,12 @@ function select(r) {
   $('detail').hidden = !r;
   if (!r) return;
   $('status').textContent = '';
-  $('date').textContent = r.doc.sitting_date + ' · Printed p. ' + r.printed_page;
+  $('date').textContent = r.doc.sitting_date + (r.printed_page ? ' · Printed p. ' + r.printed_page : ' · Unnumbered page');
   $('question').textContent = (r.question_type === 'starred' ? 'Starred' : 'Unstarred')+' · '+r.question_number;
   if(r.subject) $('question').textContent += ' · '+r.subject[0];
   $('info').textContent = r.flags.map(f=>flagNames[f]||f).concat(r.subject?['Draft subject label']:[]).join(' · ');
+  if (r.candidate) $('info').textContent+=' · Possible 2022 match · '+r.candidate.name+' ('+r.candidate.place+')';
+  if (r.portfolio) $('info').textContent+=' · Draft portfolio · '+r.portfolio[0];
   $('pages').replaceChildren();
   addLink('Reference',r.doc,r.reference_pdf_page);
   addLink(r.flags.includes('reference_only')?'Reference':'Question',r.doc,r.pdf_page);

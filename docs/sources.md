@@ -12,3 +12,11 @@ Use [data/sources.json](../data/sources.json) for URLs, SHA-256 digests, edition
 ## Linking and reuse
 
 The [NeVA policy](https://neva.gov.in/Home/Policies) permits direct linking, requests notification about links and calls for pages to open in a new window without frames. It requires attribution and prior permission from the Ministry of Parliamentary Affairs for reproduction. See also the [disclaimer](https://neva.gov.in/Home/Disclaimer). The library opens attributed links in a separate tab. No permission was obtained and no notification was sent. Confirm scope for Assembly publications, derived statistics and translations with the relevant rights holders before republication. Keep documents, extracts and pending editorial work out of Git.
+
+## Follow-up on 18 December 2026
+
+The [IIIT Hyderabad application directory](https://ilocr.iiit.ac.in/application/) identifies the [Punjab Vidhan Sabha proceedings search engine](https://punjabassembly.gov.in/vidhan-search). Access attempts returned HTTP 503 in this environment. The Punjab NeVA notice list endpoint returned an empty table here. Neither result establishes the absence of historical records. Direct PDF acquisition succeeded for the expanded [source register](../data/sources.json).
+
+The [2018 Winter Session report](https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/4d0e6bc0-1b50-48fa-9887-a74117222641.pdf#page=43) provides admission figures even though the corresponding PRS entry is blank. The daily bulletin appears on PDF page 54. The 2025 [ninth](https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/eaa90131-dbe5-4649-8536-b0c4776431f6.pdf#page=50) and [tenth](https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/4bf85b79-d648-4231-b173-cae397890925.pdf#page=21) session reports also separate admission from later stages. Preserve the definitions from each source.
+
+The historical workflow keeps the secondary datasets in private review. Confirm the applicable terms and provide source-specific attribution before any public reuse.

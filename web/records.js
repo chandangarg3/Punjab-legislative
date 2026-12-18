@@ -1,6 +1,7 @@
 'use strict';
 // Owner previews present a separate working index while both approved datasets are empty.
 const questions = document.body.dataset.view === 'questions';
+const extraFilters = questions ? ['member','portfolio'] : [];
 const categories = Object.fromEntries(Object.entries(guides).map(([key,g])=>[key,g.name]));
 Object.assign(categories, {
   energy:['Electricity','ਬਿਜਲੀ'], land:['Land & local government','ਜ਼ਮੀਨ ਅਤੇ ਸਥਾਨਕ ਸਰਕਾਰ'],
@@ -22,8 +23,8 @@ function heading() {
           'ਹਰ ਬੈਠਕ ਦੇ ਬੁਲੇਟਿਨ ਵਿੱਚ ਤਾਰਾ ਲੱਗੇ ਸਵਾਲਾਂ ਦੀ ਕਾਰਵਾਈ ਵੇਖੋ। ਬਿਨਾਂ ਤਾਰੇ ਵਾਲੇ ਅਤੇ ਪੂਰਕ ਸਵਾਲ ਵੱਖਰੇ ਗਿਣੇ ਜਾਂਦੇ ਹਨ।');
   $('mode').hidden = view === 'published';
   $('mode').textContent = view === 'review'
-    ? say('Private review · Unpublished. Subject labels and page matches are drafts. Check them against the originals. ',
-          'ਨਿੱਜੀ ਸਮੀਖਿਆ · ਅਣਪ੍ਰਕਾਸ਼ਿਤ। ਵਿਸ਼ੇ ਅਤੇ ਪੰਨਿਆਂ ਦੇ ਹਵਾਲੇ ਮੁੱਢਲੇ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਨਾਲ ਮਿਲਾਓ। ')
+    ? say('Private review · Unpublished. Subjects, portfolios and links to 2022 election results are provisional. Check them against the originals. ',
+          'ਨਿੱਜੀ ਸਮੀਖਿਆ · ਅਣਪ੍ਰਕਾਸ਼ਿਤ। ਵਿਸ਼ੇ, ਵਿਭਾਗ ਅਤੇ 2022 ਦੀਆਂ ਚੋਣਾਂ ਨਾਲ ਮੇਲ ਮੁੱਢਲੇ ਹਨ। ਮੂਲ ਦਸਤਾਵੇਜ਼ ਨਾਲ ਮਿਲਾਓ। ')
     : say('The public dataset is awaiting review. Browse the original documents below.','ਜਨਤਕ ਅੰਕੜੇ ਸਮੀਖਿਆ ਅਧੀਨ ਹਨ। ਹੇਠਾਂ ਮੂਲ ਦਸਤਾਵੇਜ਼ ਵੇਖੋ।');
   if (view === 'review') {
     const review = element('a','',say('Open review desk','ਸਮੀਖਿਆ ਪੰਨਾ ਖੋਲ੍ਹੋ'));
@@ -40,7 +41,7 @@ function heading() {
     new Option(t('starred'),'starred'),new Option(t('unstarred'),'unstarred'));
   $('type').value = kind;
   $('q').placeholder = !questions || view==='sources' ? say('Search by sitting date','ਬੈਠਕ ਦੀ ਮਿਤੀ ਲੱਭੋ')
-    : view === 'review' ? say('Search topic, place, date or number','ਵਿਸ਼ਾ, ਥਾਂ, ਮਿਤੀ ਜਾਂ ਨੰਬਰ ਲੱਭੋ')
+    : view === 'review' ? say('Search topic, MLA, seat or number','ਵਿਸ਼ਾ, ਥਾਂ, ਮਿਤੀ ਜਾਂ ਨੰਬਰ ਲੱਭੋ')
     : say('Search number, text, member or topic','ਨੰਬਰ, ਸ਼ਬਦ, ਮੈਂਬਰ ਜਾਂ ਵਿਸ਼ਾ ਲੱਭੋ');
   $('q').setAttribute('aria-label',$('q').placeholder);
   const filter = $('category');
@@ -51,6 +52,21 @@ function heading() {
     ...Object.entries(categories).filter(([key])=>available.some(r=>r.category===key))
       .map(([key,name])=>new Option(name[pa], key)));
   filter.value = prev;
+  if (questions) {
+    const members = new Map(), portfolios = new Map();
+    for (const r of available) {
+      if (r.candidate) members.set(r.candidate.seat, r.candidate.name+' · '+r.candidate.place);
+      if (r.portfolio) portfolios.set(r.portfolio[0], r.portfolio[pa]);
+    }
+    $('relations').hidden = !members.size && !portfolios.size;
+    for (const [id,opts,label] of [['member',members,say('All member matches','ਸਾਰੇ ਮੈਂਬਰ')],
+      ['portfolio',portfolios,say('All portfolios','ਸਾਰੇ ਵਿਭਾਗ')]]) {
+      const el = $(id), last = el.value;
+      el.setAttribute('aria-label',label);
+      el.replaceChildren(new Option(label,''), ...[...opts].sort((a,b)=>a[1].localeCompare(b[1])).map(([k,v])=>new Option(v,k)));
+      el.value = last;
+    }
+  }
   $('subset').textContent = view==='review' ? (questions ? say('Question index','ਸਵਾਲ ਸੂਚੀ') : say('Bulletin checks','ਬੁਲੇਟਿਨ ਦੀ ਜਾਂਚ'))
     : view === 'sources' ? t('results') : say('Approved records','ਮਨਜ਼ੂਰ ਰਿਕਾਰਡ');
   $('csv').textContent = say('Download filtered CSV','ਫ਼ਿਲਟਰ ਕੀਤੀ ਸੀਐੱਸਵੀ ਡਾਊਨਲੋਡ ਕਰੋ');
@@ -82,6 +98,18 @@ function questionEntry(row) {
         element('p','',row.answer_text || say('Reply unavailable in this collection.','ਇਸ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਜਵਾਬ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।')));
       docLink(pages,d,row.source_page,say('Original','ਮੂਲ ਪੰਨਾ'));
     } else {
+      if (row.candidate || row.portfolio) {
+        const line = element('p','rel',say('Draft match · ','ਮੁੱਢਲਾ ਮੇਲ · '));
+        if (row.candidate) {
+          const c = row.candidate, a = element('a','',c.name+' ('+c.place+')');
+          a.href = 'archive.html?tab=members&year=2022&seat='+c.seat+(pa?'&lang=pa':'');
+          line.append(a);
+        }
+        if (row.portfolio) line.append((row.candidate?' · ':'')+row.portfolio[pa]);
+        box.append(line);
+      }
+      if (row.flags.includes('star_absent_in_starred_section')) box.append(element('p','flag',
+        say('In the starred section. No star is visible beside the number.','ਤਾਰਾ ਲੱਗੇ ਭਾਗ ਵਿੱਚ ਨੰਬਰ ਦੇ ਨਾਲ ਤਾਰਾ ਨਹੀਂ ਦਿਸਦਾ।')));
       const ref = row.flags.includes('reference_only');
       if (ref) box.append(element('p','flag',say('Reference only. Check for a later entry.','ਸਿਰਫ਼ ਹਵਾਲਾ। ਅਗਲੀ ਬੈਠਕ ਵੀ ਵੇਖੋ।')));
       if (row.reference_pdf_page) docLink(pages,d,row.reference_pdf_page,say('Earlier reference','ਪਹਿਲਾ ਹਵਾਲਾ'));
@@ -97,7 +125,7 @@ function questionEntry(row) {
 }
 function sittingEntry(row) {
   const d = row.doc, box = element('article','entry'), pages = element('div','pages');
-  box.append(element('div','meta',t('session')+' '+d.session+' · '+t('sitting')+' '+d.sitting),element('h3','',dateText(d)));
+  box.append(element('div','meta',t('term')+' '+d.assembly+' · '+t('session')+' '+d.session+' · '+t('sitting')+' '+d.sitting),element('h3','',dateText(d)));
   if (view !== 'sources') {
     const cells = view === 'published' ? row : row.cells;
     const bars = element('div','bars'), legend = element('div','legend');
@@ -127,10 +155,11 @@ function sittingEntry(row) {
     box.append(legend);
   }
   docLink(pages,d,d.bulletin_pdf_page,t('bulletin'));
-  docLink(pages,d,d.sections.starred.pdf_page,t('starred'));
+  if (d.sections.starred) docLink(pages,d,d.sections.starred.pdf_page,t('starred'));
+  if (d.sections.figures) docLink(pages,d,d.sections.figures.pdf_page,t('figures'));
   const byDate = element('a','',say('Questions from this sitting','ਇਸ ਬੈਠਕ ਦੇ ਸਵਾਲ'));
   byDate.href='questions.html?date='+d.sitting_date+(pa?'&lang=pa':'');
-  pages.append(byDate);
+  if (d.sections.starred) pages.append(byDate);
   box.append(pages);
   return box;
 }
@@ -138,7 +167,7 @@ function display() {
   $('results').replaceChildren();
   const url = new URL(location.href);
   url.searchParams.delete('date');
-  for (const id of ['q','year','type','category']) {
+  for (const id of ['q','year','type','category',...extraFilters]) {
     if ($(id).value) url.searchParams.set(id,$(id).value);
     else url.searchParams.delete(id);
   }
@@ -151,12 +180,15 @@ function display() {
   }
   const term = $('q').value.trim().normalize().toLowerCase();
   const rows = available.filter(r => r.sitting_date.startsWith($('year').value) &&
+    (!questions || !$('member').value || String(r.candidate?.seat)===$('member').value) &&
+    (!questions || !$('portfolio').value || r.portfolio?.[0]===$('portfolio').value) &&
     (!$('category').value || r.category === $('category').value) &&
     (!$('type').value || r.question_type === $('type').value) &&
-    [r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
+    [r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.member,r.topic,r.department,r.question_text,r.answer_text]
       .join(' ').normalize().toLowerCase().includes(term));
   $('status').textContent = rows.length+' / '+available.length;
-  $('csv').hidden = view!=='published' || !questions || !rows.length;
+  $('csv').hidden = view==='sources' || !questions || !rows.length;
+  if (view==='review') $('csv').textContent=say('Export page links (CSV)','ਪੰਨਿਆਂ ਦੇ ਲਿੰਕ ਲਓ (CSV)');
   if (!rows.length) $('results').append(element('div','empty',t('empty')));
   for (const r of rows) $('results').append(questions ? questionEntry(r) : sittingEntry(r));
   $('insights').hidden = view!=='published' || !rows.length;
@@ -174,14 +206,23 @@ function display() {
     for (const [label,n] of stats) $('insights').append(element('p','',label+' · '+n));
   }
   $('csv').onclick = () => {
-    const fields = ['id','assembly','sitting_date','question_number','question_type','question_text','answer_text','source_url','source_page','source_sha256'];
+    const entries=view==='review' ? rows.map(r=>({
+      review_status:'pending', reuse_status:'unknown', id:r.id, assembly:r.doc.assembly,
+      sitting_date:r.sitting_date, question_number:r.question_number, question_type:r.question_type,
+      subject_draft:r.subject?.[pa], portfolio_draft:r.portfolio?.[pa], member_draft:r.candidate?.name,
+      constituency_2022:r.candidate?.place, profile_2022:r.candidate?.profile, source_sha256:r.sha256,
+      original:r.doc.url+'#page='+r.pdf_page, printed_page:r.printed_page,
+      possible_reply:r.response_pdf_page?r.doc.url+'#page='+r.response_pdf_page:'',
+      flags:r.flags.join(', ')
+    })) : rows;
+    const fields = view==='review' ? Object.keys(entries[0]) : ['id','assembly','sitting_date','question_number','question_type','question_text','answer_text','source_url','source_page','source_sha256'];
     const cell = v => {
       const s=String(v ?? '');
       return '"'+(/^[\s]*[=+@-]|^[\t\r\n]/.test(s) ? "'" : '')+s.replaceAll('"','""')+'"';
     };
-    const csv = [fields.join(','),...rows.map(r => fields.map(k=>cell(r[k])).join(','))].join('\r\n');
+    const csv = [fields.join(','),...entries.map(r => fields.map(k=>cell(r[k])).join(','))].join('\r\n');
     const a=element('a');
-    a.download='punjab-legislative-filtered.csv';
+    a.download=view==='review'?'private-question-pointers.csv':'punjab-legislative-filtered.csv';
     a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -218,12 +259,13 @@ async function initRecords() {
   const params = new URLSearchParams(location.search);
   $('q').value = params.get('date') || params.get('q') || '';
   heading();
-  for (const id of ['year','type','category']) {
+  for (const id of ['year','type','category',...extraFilters]) {
     if ([...$(id).options].some(o=>o.value===params.get(id))) $(id).value = params.get(id);
   }
   display();
 }
 $('language').onclick = () => { pa = 1-pa; heading(); display(); };
 $('category').onchange = $('q').oninput = $('year').onchange = $('type').onchange = display;
-$('reset').onclick = () => { $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
+for (const key of extraFilters) $(key).onchange = display;
+$('reset').onclick = () => { for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
 initRecords();

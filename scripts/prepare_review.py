@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COLUMNS = ("starred_listed", "answered", "not_put", "postponed", "rule38", "supplementaries")
 NUMBER = re.compile(r"^(\*?)(\d{3,4})\s*([.H])\s*(?=[\u0a00-\u0a7f])")
 # Preserve the extracted, sometimes corrupted, reference line in the private packet.
-REFERENCE = re.compile(r"^[\u0a00-\u0a7f ]{1,36}ਸ਼ਨ ਨੰ(?:ਬਰ)?:? *(\d{3,4})[*\uf02a]*$")
+REFERENCE = re.compile(r"^[\u0a00-\u0a7f ]{1,36}(?:ਸ਼|ਸ਼)ਨ ਨੰ(?:ਬਰ)?:? *(\d{3,4})[*\uf02a]*$")
 SPEAKER = re.compile(r"^[\u0a00-\u0a7f][^:]{2,74}:")
 END = ("MATTERS RAISED DURING ZERO HOUR", "FELICITATING ALL WOMEN")
 
@@ -24,6 +24,13 @@ def read_bulletin(text, source):
         raise ValueError("Unexpected bulletin date")
     if not re.search(rf"BULLETIN No\.\s*{source['sitting']}\b", header):
         raise ValueError("Unexpected bulletin number")
+    if source.get("kind") == "session_resume":
+        if not re.search(r"Starred: Total No. Answered Not Put Postponed Answered Number.*Rule 38", header):
+            raise ValueError("Unexpected session bulletin layout")
+        rows = re.findall(r"Paper (\d+(?: (?:\d+|[-–—])){5}) \(b\) Unstarred: (\d+) ", header)
+        if len(rows) != 1:
+            raise ValueError("Ambiguous session bulletin")
+        return dict(zip(COLUMNS, rows[0][0].split(), strict=True), unstarred=rows[0][1])
     if not re.search(r"Starred Questions.*?Answered Not (?:put )?Postponed Answered.*?supplementaries",
                      header, re.I):
         raise ValueError("Unrecognised disposition table")
@@ -38,19 +45,29 @@ def read_bulletin(text, source):
     return raw
 
 
-def anchors(lines, kind):
+def anchors(lines, kind, *, flag_missing_star=False):
     """Yield numbered blocks inside a question section. Never match dates or table prices."""
     current = None
+    star_page = None
     for page, line, value in lines:
         if value.startswith(END):
             break
         if value == "UNSTARRED QUESTIONS AND ANSWERS":
             kind = "unstarred"
             current = None
+        if not value:
+            continue
+        if value == "*":
+            star_page = page
+            continue
         match = NUMBER.match(value)
         reference = REFERENCE.fullmatch(value)
+        single_star = star_page == page
+        star_page = None
         if match or reference:
-            if match and bool(match[1]) != (kind == "starred"):
+            marked = bool(match and (match[1] or single_star))
+            missing_star = match and not marked and kind == "starred"
+            if (missing_star and not flag_missing_star) or (marked and kind == "unstarred"):
                 raise ValueError(f"Question type conflict on PDF page {page}")
             current = dict(question_type=kind, question_number=match[2] if match else reference[1],
                            pdf_page=page, line=line, heading=value, reference_only=bool(reference),
@@ -58,6 +75,10 @@ def anchors(lines, kind):
                            flags=[])
             if match and match[3] != ".":
                 current["flags"].append("check_number_glyph")
+            if missing_star:
+                current["flags"].append("star_absent_in_starred_section")
+            if single_star:
+                current["flags"].append("separate_star")
             yield current
         elif current and not current["reference_only"] and not current["response_line"]:
             if value.startswith("STARRED QUESTIONS AND ANSWERS ("):
@@ -137,15 +158,21 @@ def reconcile(rows, table):
 
 def prepare(source, pages):
     sections = source["sections"]
-    start = sections["starred"]["pdf_page"]
-    offset = start - sections["starred"]["printed_page"]
     bulletin = sections["bulletin"]["pdf_page"]
     table = read_bulletin(pages[bulletin - 1]["text"], source)
+
+    if source["kind"] == "session_resume":
+        return dict(source=source, bulletin_cells=table, reconciliation=None,
+                    review_status="pending", records=[])
+    start = sections["starred"]["pdf_page"]
+    offset = start - sections["starred"]["printed_page"]
 
     def lines(first, last):
         for n in range(first, last + 1):
             text = pages[n - 1]["text"]
-            if not re.match(rf"\s*{n - offset}\s+Punjab Vidhan Sabha", text):
+            unnumbered = sections.get("annexure") == {"pdf_page": n, "printed_page": None}
+            prefix = r"\s*Punjab Vidhan Sabha\s+ANNEXURE" if unnumbered else rf"\s*{n - offset}\s+Punjab Vidhan Sabha"
+            if not re.match(prefix, text):
                 raise ValueError(f"Check printed page at PDF page {n}")
             for line, value in enumerate(text.splitlines(), 1):
                 yield n, line, value.strip()
@@ -155,7 +182,7 @@ def prepare(source, pages):
                 if any(line.strip().startswith(END) for line in p["text"].splitlines())), None)
     if end is None:
         raise ValueError("End of Question Hour needs inspection")
-    main = list(anchors(lines(start, end), "starred"))
+    main = list(anchors(lines(start, end), "starred", flag_missing_star=True))
     annexure = []
     if "annexure" in sections:
         n = sections["annexure"]["pdf_page"]
@@ -172,10 +199,12 @@ def prepare(source, pages):
         r.update(id=f"pb-{source['assembly']}-{source['sitting_date']}-{r['question_type']}-{r['question_number']}",
                  printed_page=r["pdf_page"] - offset, review_status="pending", reuse_status="unknown",
                  editorial_status="pending", question_text=None, answer_text=None)
+        if "reference_pdf_page" in r and sections["annexure"]["printed_page"] is None:
+            r["printed_page"] = None
         if r["response_pdf_page"] is None:
             r["flags"].append("reference_only" if r["reference_only"] else "locate_response")
         else:
-            r["response_printed_page"] = r["response_pdf_page"] - offset
+            r["response_printed_page"] = None if r["printed_page"] is None else r["response_pdf_page"] - offset
         if ("rule38" in sections and r["pdf_page"] >= sections["rule38"]["pdf_page"]
                 and r["question_type"] == "starred" and "reference_pdf_page" not in r):
             r["flags"].append("check_rule38_heading")
@@ -201,7 +230,7 @@ def main():
     out = ROOT / "private" / "review"
     out.mkdir(parents=True, exist_ok=True)
     for source in json.loads((ROOT / "data/sources.json").read_text()):
-        if source["kind"] != "debate_with_bulletin":
+        if source["kind"] not in {"debate_with_bulletin", "session_resume"}:
             continue
         result = packet(source, ROOT)
         base = out / source["id"]
