@@ -13,3 +13,22 @@ Notes and page checks are stored in the browser at the current origin. They do n
 ## Browser checks
 
 Test both preview modes. Check phone and desktop widths, English and Punjabi navigation, year and section filters, topic search, exact page links, bookmarks, note persistence after reload and CSV export. In private mode test annexure handling, the repeated-number filter, saved page checks and export. Confirm that requests for raw documents, files under staging and the repository metadata return 404. Check that pending data cannot appear as approved records.
+
+## Reading a scanned report privately
+
+The scan reader requires Python 3.10 or newer and Poppler's pdftotext and pdftoppm. With a local copy of a report, run the commands below from the repository root. Substitute the digest printed by the first command.
+
+    python scripts/scan.py private/report.pdf
+    python scripts/preview.py --review --scan DIGEST
+
+Visit /review/scan/ to read the pages. The server exposes images and machine readings for this one edition, including an archive with CSV tables, JSON, a plain-text reading and an HTML reader. Keep this mode private. Extract the ZIP before using index.html. The reader works without external assets. The default preview and plain --review mode omit the scan.
+
+For scanned pages without useful embedded text, use --ocr pan+eng on the first command with the matching Tesseract data installed. Use --tessdata PATH to select a language data directory. The first reading on a page is used in transcript.txt. All readings are retained in records.json.
+
+Optional --notes private/notes.json accepts a JSON object with sha256 matching the PDF. It can supply page-specific readings keyed by PDF page number and then by method, a printed page map, date (YYYY-MM-DD), source, notes and these manually annotated tables. PDF page numbers start at 1.
+
+- members uses serial, seat, member, party, occupancy (member or vacant), constituency, district, page and an optional flag. Leave member and party empty for vacancies. Optional y_start and y_end mark a row as fractions of page height from the top.
+- offices uses office, name, brief and page.
+- sections uses title, optional pa, page and the inclusive end page.
+
+Annotation is separate from text extraction. The seat check compares distinct page and seat number pairs against the supplied directory. It cannot verify member identities, roles or answers. A changed annotation set for an existing digest requires moving the earlier private/scans/DIGEST folder to a private backup first. No step writes to the publication datasets.

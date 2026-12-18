@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Scan review · Punjab Legislative</title>
+<style>
+:root{--green:#164d3e;--ink:#14372f;--paper:#f8f7f1;--rule:#d5ddd3;--muted:#536860;--gold:#93662e;--serif:Georgia,'Noto Serif Gurmukhi',serif;color:var(--ink);background:var(--paper);font:15px/1.55 'Open Sans',system-ui,'Noto Sans Gurmukhi',sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+a{color:var(--green);text-underline-offset:3px}
+button,a,select,input{font:inherit;color:inherit}
+button,select,input,.download{border:1px solid var(--rule);background:white;border-radius:7px;min-height:40px;padding:7px 12px}
+button,a,select{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#e5ece0}
+button:disabled{opacity:.45;cursor:auto}
+:focus-visible{outline:3px solid #b5853d;outline-offset:2px}
+.wrap{width:min(1340px,92%);margin:auto}
+header{background:#fffefb;border-bottom:1px solid var(--rule)}
+.top,.row,.bar,.tools,.eyebrow,.titlerow{display:flex;align-items:center;gap:10px}
+.top{min-height:73px}
+.brand{font:600 25px var(--serif);letter-spacing:-1px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand svg{width:32px;color:var(--green)}
+#back{font-size:14px;margin-left:18px}
+.push{margin-left:auto}
+#lang{font-weight:650}
+.download{background:var(--green);color:white;text-decoration:none;font-size:14px;padding:8px 16px;font-weight:600}
+.intro{padding:30px 0 22px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.eyebrow:before{content:"";width:28px;height:2px;background:var(--gold)}
+h1{font:normal clamp(39px,4.5vw,64px)/1.16 var(--serif);letter-spacing:-.035em;margin:8px 0}
+#meta{color:var(--muted)}
+#scope{margin-top:9px;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:3%}
+#tabs{display:flex;border-radius:9px;overflow:hidden;border:1px solid var(--rule)}
+#tabs button{flex:auto;display:flex;gap:7px;align-items:center;justify-content:center;border:0;border-radius:0;font-weight:600;min-height:58px;font-size:14px;padding:4px}
+#tabs button+button{border-left:1px solid var(--rule)}
+#tabs button[aria-pressed=true]{background:var(--green);color:white}
+#tabs b{font:normal 21px var(--serif)}
+.tools{margin:16px 0 0}
+.tools input{flex:1;width:100%;min-width:0;min-height:45px}
+.tools select{max-width:36%;min-height:45px}
+.bar{margin:13px 0 10px;font-size:13px;color:var(--muted)}
+.bar button{padding:3px;background:none;text-decoration:underline;text-underline-offset:3px;border:0;font-weight:600;color:var(--green);min-height:30px}
+#results{max-height:66vh;overflow:auto;border-top:2px solid var(--green);scrollbar-width:thin}
+.item{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;text-align:left;padding:13px 12px;border-radius:0;border:0;border-bottom:1px solid var(--rule);background:transparent}
+.item[aria-pressed=true]{box-shadow:inset 3px 0 var(--green)}
+.item span:first-child{font-weight:650}
+.item small{font-size:13px;color:var(--muted);grid-column:1}
+.item .tag{color:var(--gold);font-size:12px;font-weight:600;grid-column:1}
+.item em{grid-column:2;grid-row:1/3;align-self:center;font-size:13px;font-style:normal;color:var(--green);white-space:nowrap}
+aside{min-width:0;align-self:start;border-radius:10px;overflow:hidden;background:#e7e9e1;border:1px solid var(--rule)}
+.titlerow{background:#fffefb;padding:10px 13px;border-bottom:1px solid var(--rule);font-size:14px;flex-wrap:wrap}
+.titlerow strong{font-family:var(--serif);font-size:19px}
+.titlerow button{min-width:36px;min-height:35px;padding:3px 9px}
+#page{padding:4px;min-height:34px}
+#viewer{height:63vh;min-height:410px;overflow:auto;text-align:center;padding:14px;scrollbar-width:thin}
+#sheet{width:100%;position:relative}
+#sheet.zoom{width:max-content}
+#band{position:absolute;pointer-events:none;left:0;width:100%;background:#ffcd4c42;border-block:1px solid #b37c19}
+#image{width:100%;display:block;max-width:100%;margin:auto;box-shadow:0 2px 7px #1c292e29;cursor:zoom-in}
+#sheet.zoom #image{width:auto;max-width:none;cursor:zoom-out}
+#read{padding:13px 16px;background:white}
+#model{font-size:13px;max-width:100%;min-height:35px}
+#ocr{white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:auto;line-height:1.7;color:#29443e;font-size:14px}
+#read p{color:var(--muted);font-size:13px;margin:7px 0}
+#method{margin:36px 0 45px;padding:25px 28px;border-radius:10px;background:#eeefe5;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+#method p{margin:10px 0;font-size:14px;color:var(--muted)}
+h2{font:normal 26px var(--serif)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{padding:7px 3px;text-align:left;border-bottom:1px solid #c6d4c4}
+footer{font-size:12px;overflow-wrap:anywhere;color:var(--muted);padding-bottom:35px}
+@media(max-width:1100px){#tabs button{flex-direction:column-reverse;gap:0;font-size:13px}.titlerow{gap:6px}.brand{font-size:22px}#print{font-size:12px}}
+@media(max-width:800px){.top{flex-wrap:wrap;padding:12px 0;gap:10px}.brand{font-size:21px}.brand svg{width:25px}.download{order:4;padding:6px 10px;font-size:13px;min-height:34px}#back{margin:0;order:3;width:calc(100% - 185px);font-size:13px}.intro{padding:22px 0 18px}.grid,#method{grid-template-columns:100%;gap:20px}#results{max-height:48vh;min-height:95px}#viewer{min-height:330px;height:55vh;padding:9px}#method{padding:19px}#meta,#scope,.item{font-size:14px}.item{padding:11px 8px}#tabs button{font-size:12px}#tabs b{font-size:18px}#lang{padding:4px 8px;min-height:34px}.tools select{font-size:13px;padding:5px}.eyebrow{font-size:11px;letter-spacing:.8px}}
+@media(max-width:550px){
+  .titlerow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px 8px}
+  #sourceTitle{grid-column:1/3}
+  #print{grid-column:3/5;text-align:right;font-size:13px}
+  #page{width:100%}
+  .titlerow button,#page{min-height:38px}
+  .tools input{font-size:14px}
+  #back{flex:1;min-width:112px}
+  #method{gap:15px}
+  table{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<span class="brand"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 12 12 9 15 2 25 1 29 9 39 12v4H3ZM5 18h5v14H5zm9 0h5v14h-5zm9 0h5v14h-5zm9 0h5v14h-5zM1 34h40v3H1Z" fill="currentColor"/></svg>Punjab Legislative</span>
+<a id="back" href="/web/archive.html">Archive</a>
+<button class="push" id="lang">ਪੰਜਾਬੀ</button>
+<a class="download" download="Punjab-Legislative-scan.zip" href="packet.zip" id="pack"></a>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<p class="eyebrow" id="label"></p>
+<h1 id="heading"></h1>
+<p id="meta"></p><p id="scope"></p>
+</section>
+<div class="grid">
+<section>
+<div id="tabs"></div>
+<div class="tools"><input type="search" id="query" autocomplete="off"><select id="filter"></select></div>
+<div class="bar"><span role="status" id="count"></span><button id="reset"></button><button class="push" id="export"></button></div>
+<div id="results"></div>
+</section>
+<aside id="source">
+<div class="titlerow"><strong id="sourceTitle"></strong><span id="print"></span>
+<button class="push" id="prev">&lt;</button><select id="page"></select><button id="next">&gt;</button><button id="zoom">+</button></div>
+<div id="viewer"><div id="sheet"><img id="image" alt=""><div id="band" hidden></div></div></div>
+<div id="read"><div id="comparison" hidden></div><select id="model"></select><p id="warning"></p><div id="ocr"></div></div>
+</aside>
+</div>
+<section id="method"><div id="context"></div><div id="checks"></div></section>
+<footer id="credit"></footer>
+</main>
+<script id="data" type="application/json">__SCAN_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const opts=new URLSearchParams(location.search), offline=location.protocol==='file:';
+const tabs={members:['Members','ਮੈਂਬਰ'],offices:['Offices','ਅਹੁਦੇ'],sections:['Sections','ਭਾਗ'],pages:['Pages','ਪੰਨੇ']};
+const keys=Object.keys(tabs).filter(k=>data[k].length);
+let manualModel=false;
+let key=keys.includes(opts.get('tab'))?opts.get('tab'):keys[0], pa=Number(opts.get('lang')==='pa'), current=0, selected=null;
+const say=(a,b)=>pa?b:a;
+const make=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n;};
+const pretty=d=>new Date(d+'T00:00:00Z').toLocaleDateString(pa?'pa-IN':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+const format=n=>say('PDF p. ','ਪੰਨਾ ')+n;
+function position(){
+  const v=$('viewer'), band=$('band');
+  const show=selected?.page===current && selected.y_end>selected.y_start;
+  band.hidden=!show;
+  if(show){
+    band.style.top=selected.y_start*100+'%';
+    band.style.height=(selected.y_end-selected.y_start)*100+'%';
+    v.scrollTop=Math.max(0,band.offsetTop-v.clientHeight*.4);
+  }
+}
+$('image').onload=position;
+window.addEventListener('resize',position);
+function openPage(n,focus=false){
+  current=n;
+  const r=data.pages[n-1], last=$('model').value;
+  if(location.protocol==='https:'||location.protocol==='http:'){
+    const state=new URLSearchParams({tab:key,page:n});
+    if(pa)state.set('lang','pa');
+    if(key==='members'&&selected?.page===n)state.set('seat',selected.seat);
+    history.replaceState(null,'','?'+state);
+  }
+  $('page').value=n;
+  $('print').textContent=r.printed?say('Print ','ਛਪਿਆ ')+r.printed:'';
+  $('image').src=n+'.jpg';$('image').alt=format(n);
+  $('zoom').textContent='+';$('sheet').className='';$('viewer').scrollTo(0,0);
+  $('prev').disabled=n===1;$('next').disabled=n===data.pages.length;
+  $('model').replaceChildren(...Object.keys(r.readings).map(k=>new Option(k,k)));
+  if(Object.hasOwn(r.readings,last)&&manualModel)$('model').value=last;
+  const q=$('query').value.trim().normalize().toLowerCase();
+  if(q&&key==='pages'){
+    const match=Object.keys(r.readings).find(k=>r.readings[k].normalize().toLowerCase().includes(q));
+    if(match)$('model').value=match;
+  }
+  $('model').onchange();
+  $('comparison').hidden=!selected?.tesseract_name_reading||selected.page!==n;
+  if(!$('comparison').hidden){
+    $('comparison').replaceChildren(make('p','Tesseract · '+selected.tesseract_name_reading),
+                                    make('p','PaddleOCR · '+selected.paddle_name_reading));
+  }
+  position();
+  if(focus && matchMedia('(max-width:800px)').matches)$('source').scrollIntoView({block:'start'});
+}
+function fields(r){
+  if(key==='members')return [r.member||say('Vacant','ਖਾਲੀ'),[r.seat+' · '+r.constituency,r.district,r.party].filter(Boolean).join('  /  '),r.flag];
+  if(key==='offices')return [r.name,[r.office,r.brief].filter(Boolean).join(' · ')];
+  const title=pa&&r.pa?r.pa:r.title;
+  return [title||format(r.page),[r.printed?say('Printed page ','ਛਪਿਆ ਪੰਨਾ ')+r.printed:'',r.end&&r.end!==r.page?format(r.page)+'–'+r.end:''].filter(Boolean).join(' · ')];
+}
+function draw(){
+  const term=$('query').value.trim().toLowerCase().normalize(), filter=$('filter').value;
+  const rows=data[key].filter(r=>(!filter||filter===(r.district||r.office))&&
+    [r.name,r.member,r.party,r.district,r.seat,r.constituency,r.brief,r.office,r.pa,r.title,r.printed,format(r.page),...fields(r),...Object.values(r.readings||{})].join(' ').normalize().toLowerCase().includes(term));
+  $('count').textContent=rows.length+' / '+data[key].length;
+  $('reset').hidden=!term&&!filter;
+  $('export').disabled=!rows.length;
+  $('export').onclick=()=>csv(rows);
+  const list=$('results');list.replaceChildren();
+  for(const r of rows){
+    const b=make('button','');b.className='item';
+    b.setAttribute('aria-pressed',selected===r);
+    const [name,detail,flag]=fields(r);
+    b.append(make('span',name),make('em',format(r.page)));
+    if(detail)b.append(make('small',detail));
+    if(flag){const tag=make('small',say('Check · ','ਜਾਂਚੋ · ')+flag);tag.className='tag';b.append(tag);}
+    b.onclick=()=>{
+      selected=r;
+      for(const el of list.children)el.setAttribute('aria-pressed',el===b);
+      openPage(r.page,true);
+    };
+    list.append(b);
+  }
+  if(!rows.length)list.append(make('p',say('No matches. Try another spelling or clear the filters.','ਕੋਈ ਮੇਲ ਨਹੀਂ। ਹੋਰ ਸ਼ਬਦ ਜਾਂ ਫਿਲਟਰ ਵਰਤੋ।')));
+}
+function csv(rows){
+  const values=rows.map(r=>{
+    const {readings,printed,page,...fields}=r;
+    return {sitting_date:data.date,pdf_page:page,printed_page:data.pages[page-1].printed,...fields,source_sha256:data.sha256,review_status:'pending'};
+  });
+  const names=[...new Set(values.flatMap(v=>Object.keys(v)))];
+  function quote(v){let s=String(v??'');if(/^[\s]*[=+@-]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+  const lines=[names.map(quote).join(','),...values.map(v=>names.map(k=>quote(v[k])).join(','))];
+  const a=make('a','');
+  a.download='review-'+key+'.csv';
+  a.href=URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function controls(){
+  const last=$('filter').value;
+  const labels={
+    members:say('Search name, seat, party or district','ਨਾਮ, ਹਲਕਾ, ਪਾਰਟੀ ਜਾਂ ਜ਼ਿਲ੍ਹਾ ਲੱਭੋ'),
+    offices:say('Search office, name or portfolio','ਅਹੁਦਾ, ਨਾਮ ਜਾਂ ਵਿਭਾਗ ਲੱਭੋ'),
+    sections:say('Find a section','ਭਾਗ ਲੱਭੋ'),
+    pages:say('Search page text in Punjabi or English','ਪੰਜਾਬੀ ਜਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਲੱਭੋ')
+  };
+  $('tabs').replaceChildren();
+  for(const k of keys){
+    const b=make('button',tabs[k][pa]);
+    b.append(make('b',data[k].length));
+    b.setAttribute('aria-pressed',k===key);
+    b.onclick=()=>{
+      key=k;
+      $('query').value=$('filter').value='';
+      $('results').scrollTop=0;
+      selected=data[key][0];
+      controls();openPage(selected.page);
+    };
+    $('tabs').append(b);
+  }
+  $('query').placeholder=key==='members'&&matchMedia('(max-width:550px)').matches?say('Name, seat or party','ਨਾਮ, ਹਲਕਾ, ਪਾਰਟੀ'):labels[key];
+  $('query').setAttribute('aria-label',labels[key]);
+  const names=Array.from(new Set(data[key].map(r=>r.district||r.office).filter(Boolean))).sort();
+  const label=key==='members'?say('All districts','ਸਾਰੇ ਜ਼ਿਲ੍ਹੇ'):say('All offices','ਸਾਰੇ ਅਹੁਦੇ');
+  $('filter').setAttribute('aria-label',label);
+  $('filter').replaceChildren(new Option(label,''),...names.map(n=>new Option(n,n)));
+  $('filter').hidden=!names.length;
+  if(names.includes(last))$('filter').value=last;
+  draw();
+}
+function describe(){
+  const context=$('context');
+  context.replaceChildren(make('h2',say('Reading this report','ਰਿਪੋਰਟ ਬਾਰੇ')));
+  if(data.presiding){
+    const line=[say('Presiding officer','ਪ੍ਰਧਾਨਗੀ')+' · '+data.presiding,data.opened+' – '+data.adjourned,
+      say('Next sitting','ਅਗਲੀ ਬੈਠਕ')+' · '+data.next_sitting].join('   /   ');
+    context.append(make('p',line));
+  }
+  for(const note of data.notes||[])context.append(make('p',note));
+  const checks=$('checks');
+  checks.replaceChildren();
+  if(data.benchmark.length){
+    checks.append(make('h2',say('Checking the seat numbers','ਹਲਕਾ ਨੰਬਰਾਂ ਦੀ ਜਾਂਚ')),
+      make('p',say('A match means the seat number appeared on the expected PDF page. Names and parties need separate checks. Extra matches were excluded from the directory.',
+        'ਮੇਲ ਲਈ ਹਲਕਾ ਨੰਬਰ ਦਾ ਸਹੀ ਪੰਨੇ ਉੱਤੇ ਹੋਣਾ ਜ਼ਰੂਰੀ ਹੈ। ਨਾਮ ਅਤੇ ਪਾਰਟੀ ਵੱਖਰੇ ਤੌਰ ਉੱਤੇ ਜਾਂਚੋ। ਵਾਧੂ ਮੇਲ ਸੂਚੀ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਹਨ।')));
+    const t=make('table',''),h=t.createTHead().insertRow();
+    for(const name of [say('Reading','ਪੜ੍ਹਤ'),say('Matched','ਮੇਲ'),say('Extra','ਵਾਧੂ')])h.append(make('th',name));
+    const body=t.createTBody();
+    for(const r of data.benchmark){
+      const line=body.insertRow();
+      for(const value of [r.method,r.found+' / '+r.expected,r.extra])line.append(make('td',value));
+    }
+    checks.append(t);
+  }
+  const spot=data.spot_check;
+  if(spot){
+    checks.append(make('p',format(spot.page)+' · '+say(
+      'On one '+spot.reference_length+'-character Punjabi passage, the embedded text required '+spot.embedded_edits+' character edits to match a provisional transcription. Tesseract Punjabi best required '+spot.pan_best_edits+'. This sample does not measure accuracy across the report.',
+      'ਪੰਜਾਬੀ ਦੇ '+spot.reference_length+' ਅੱਖਰਾਂ ਦੇ ਇੱਕ ਨਮੂਨੇ ਵਿੱਚ ਪਹਿਲੀ ਪੜ੍ਹਤ ਨਾਲ ਮੇਲ ਲਈ PDF ਦੇ ਪਾਠ ਨੂੰ '+spot.embedded_edits+' ਅਤੇ Tesseract Punjabi best ਨੂੰ '+spot.pan_best_edits+' ਸੋਧਾਂ ਦੀ ਲੋੜ ਪਈ। ਇਹ ਪੂਰੀ ਰਿਪੋਰਟ ਦਾ ਮੁਲਾਂਕਣ ਨਹੀਂ ਹੈ।')));
+  }
+  if(data.name_check)checks.append(make('p',data.name_check));
+  const transcript=make('a',say('Download machine transcript (TXT)','ਮਸ਼ੀਨੀ ਪੜ੍ਹਤ (TXT)'));
+  transcript.href='transcript.txt';transcript.download='transcript.txt';checks.append(transcript,make('br',''));
+  const link=make('a',say('Download readings and source details (JSON)','ਪੜ੍ਹਤਾਂ ਅਤੇ ਸਰੋਤ ਦੇ ਵੇਰਵੇ (JSON)'));
+  link.href='records.json';link.download='records.json';checks.append(link);
+  $('credit').textContent=[data.source,data.source_file,'SHA-256 '+data.sha256].filter(Boolean).join(' · ');
+}
+function render(){
+  document.documentElement.lang=pa?'pa':'en';
+  $('back').hidden=$('pack').hidden=offline;
+  $('back').textContent=say('← Assembly archive','← ਵਿਧਾਨ ਸਭਾ ਦਾ ਰਿਕਾਰਡ');
+  $('lang').textContent=say('ਪੰਜਾਬੀ','English');
+  $('lang').lang=pa?'en':'pa';
+  $('pack').textContent=say('Download ZIP ↓','ZIP ਡਾਊਨਲੋਡ ↓');
+  $('label').textContent=[say('Private review','ਨਿੱਜੀ ਸਮੀਖਿਆ'),data.assembly?say('Assembly ','ਵਿਧਾਨ ਸਭਾ ')+data.assembly:'',
+    data.volume?say('Vol. ','ਜਿਲਦ ')+data.volume+' · '+say('No. ','ਅੰਕ ')+data.number:''].filter(Boolean).join('  /  ');
+  $('heading').textContent=data.date?pretty(data.date):data.source_file;
+  document.title=$('heading').textContent+' · Punjab Legislative';
+  $('meta').textContent=[data.edition,data.location,data.opened?data.opened+' – '+data.adjourned:'',
+    data.pages.length+say(' scanned pages',' ਸਕੈਨ ਕੀਤੇ ਪੰਨੇ')].filter(Boolean).join('  ·  ');
+  $('scope').textContent=[data.question_section,say('Draft extraction. Check entries against the scan before citing.','ਮੁੱਢਲੀ ਪੜ੍ਹਤ। ਹਵਾਲਾ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਸਕੈਨ ਨਾਲ ਮਿਲਾਓ।')].filter(Boolean).join(' · ');
+  $('reset').textContent=say('Clear','ਹਟਾਓ');
+  $('export').textContent=say('Export results (CSV) ↓','ਨਤੀਜੇ (CSV) ↓');
+  $('sourceTitle').textContent=say('Source scan','ਸਕੈਨ');
+  $('warning').textContent=say('Machine reading · Names, dates and line breaks can be wrong.','ਮਸ਼ੀਨੀ ਪੜ੍ਹਤ · ਨਾਮ, ਮਿਤੀਆਂ ਅਤੇ ਸਤਰਾਂ ਗ਼ਲਤ ਹੋ ਸਕਦੀਆਂ ਹਨ।');
+  for(const [id,text] of Object.entries({prev:say('Previous page','ਪਿਛਲਾ ਪੰਨਾ'),next:say('Next page','ਅਗਲਾ ਪੰਨਾ'),
+     zoom:say('Toggle zoom','ਵੱਡਾ ਜਾਂ ਛੋਟਾ ਕਰੋ'),page:say('PDF page','ਪੰਨਾ'),model:say('Text reading','ਪੜ੍ਹਤ')})){
+    $(id).title=text;$(id).setAttribute('aria-label',text);
+  }
+  $('page').replaceChildren(...data.pages.map(r=>new Option(format(r.page),r.page)));
+  controls();describe();openPage(current);
+}
+$('model').onchange=event=>{
+  if(event)manualModel=true;
+  $('ocr').textContent=data.pages[current-1].readings[$('model').value]?.trim()||say('No text detected.','ਕੋਈ ਲਿਖਤ ਨਹੀਂ ਮਿਲੀ।');
+  const term=$('query').value.trim().toLowerCase();
+  const text=$('ocr').textContent, at=term&&key==='pages'?text.toLowerCase().indexOf(term):-1;
+  if(at>=0){
+    const mark=make('mark',text.slice(at,at+term.length));
+    $('ocr').replaceChildren(text.slice(0,at),mark,text.slice(at+term.length));
+    $('ocr').scrollTop=mark.offsetTop-$('ocr').offsetTop-40;
+  }else $('ocr').scrollTop=0;
+};
+function move(n){
+  selected=data[key].find(r=>r.page===n)||null;
+  draw();openPage(n);
+  const item=$('results').querySelector('[aria-pressed=true]');
+  if(item)$('results').scrollTop=item.offsetTop-$('results').offsetTop;
+}
+$('page').onchange=()=>move(Number($('page').value));
+$('prev').onclick=()=>move(current-1);
+$('next').onclick=()=>move(current+1);
+$('image').onclick=$('zoom').onclick=()=>{
+  $('zoom').textContent=$('sheet').classList.toggle('zoom')?'−':'+';
+  $('viewer').scrollTo(0,0);position();
+};
+$('lang').onclick=()=>{pa=1-pa;render();};
+$('filter').onchange=$('query').oninput=()=>{draw();$('results').scrollTop=0;};
+$('reset').onclick=()=>{$('query').value=$('filter').value='';draw();$('query').focus();};
+const requested=Number(opts.get('page'));
+current=data.pages[requested-1]?.page||data[key][0].page;
+selected=data[key].find(r=>r.page===current)||null;
+render();
+const seat=opts.get('seat');
+if(key==='members'&&seat){
+  const i=data.members.findIndex(r=>String(r.seat)===seat);
+  if(i>=0){
+    const row=$('results').children[i];
+    row.click();
+    $('results').scrollTop=row.offsetTop-$('results').offsetTop;
+  }
+}else if(requested)move(current);
+</script>
+</body>
+</html>

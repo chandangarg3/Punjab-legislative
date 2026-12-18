@@ -65,7 +65,9 @@ def review_index(history=None):
     return json.dumps(items).encode(), json.dumps(tables).encode()
 
 
-def routes(with_review=False):
+def routes(with_review=False, scan_id=None):
+    if scan_id is not None and not with_review:
+        raise ValueError("Scan access requires --review")
     if check():
         raise ValueError("Validation failed")
     files = {"/" + key: (ROOT / key).read_bytes() for key in PUBLIC}
@@ -76,6 +78,16 @@ def routes(with_review=False):
         files["/review/pages.json"], files["/review/tables.json"] = review_index(history)
         for key in ("/web/questions.html", "/web/sittings.html", "/web/archive.html"):
             files[key] = files[key].replace(b"<body ", b'<body data-private="true" ')
+        if scan_id is not None:
+            if __package__:
+                from .scan import review_files
+            else:
+                from scan import review_files
+            files.update(review_files(scan_id))
+            target = b'<div id="advisory" role="status"></div>'
+            files["/web/archive.html"] = files["/web/archive.html"].replace(
+                target, target + b'<p><a href="/review/scan/">Open the scanned report</a>'
+                b' &middot; Private review</p>')
     return files
 
 
@@ -96,6 +108,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream")
         self.send_header("Content-Length", str(len(body)))
+        if path.endswith((".zip", ".csv", ".txt")):
+            self.send_header("Content-Disposition", 'attachment; filename="' + path.split("/")[-1] + '"')
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Robots-Tag", "noindex, nofollow")
@@ -112,7 +126,10 @@ if __name__ == "__main__":
     parser.add_argument("--bind", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=3000)
     parser.add_argument("--review", action="store_true", help="Include local review pointers for the owner")
+    parser.add_argument("--scan", help="Serve one annotated scan by its SHA-256 digest with --review")
     args = parser.parse_args()
+    if args.scan is not None and not args.review:
+        parser.error("--scan requires --review on a private server")
     with ThreadingHTTPServer((args.bind, args.port), Handler) as server:
-        server.files = routes(args.review)
+        server.files = routes(args.review, args.scan)
         server.serve_forever()
