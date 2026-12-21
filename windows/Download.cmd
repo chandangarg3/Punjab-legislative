@@ -33,6 +33,10 @@ exit /b 1
   "    return ,$bytes;" ^
   "  } finally { $res.Dispose() };" ^
   "};" ^
+  "function Digest($path) {" ^
+  "  $sha = [Security.Cryptography.SHA256]::Create(); $stream = [IO.File]::OpenRead($path);" ^
+  "  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') } finally { $stream.Dispose(); $sha.Dispose() };" ^
+  "};" ^
   "function AwaitResult($op, $type) {" ^
   "  $method = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetGenericArguments().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1;" ^
   "  $task = $method.MakeGenericMethod($type).Invoke($null,@($op)); return $task.GetAwaiter().GetResult();" ^
@@ -67,7 +71,7 @@ exit /b 1
   "    Write-Host ('  ' + $r.Date + '   Document ' + $id);" ^
   "    if (Test-Path -LiteralPath $dir) {" ^
   "      $entry = Import-Csv -LiteralPath (Join-Path $dir 'receipt.csv');" ^
-  "      $hash = (Get-FileHash -LiteralPath (Join-Path $dir $name) -Algorithm SHA256).Hash;" ^
+  "      $hash = Digest (Join-Path $dir $name);" ^
   "      if ($hash -ne $entry.SHA256 -or $entry.ID -ne $id -or $entry.Date -ne $r.Date -or $entry.Pages -ne $r.Pages -or $entry.Assembly -ne $r.Assembly -or $entry.Source -ne $url) { throw 'Saved file or details changed. Check the folder before retrying.' };" ^
   "      Write-Host '  Already saved. Checksum matched. No request sent.';" ^
   "    } else {" ^
@@ -85,7 +89,7 @@ exit /b 1
   "      $path = Join-Path $stage $name; [IO.File]::WriteAllBytes($path,$pdf);" ^
   "      [IO.File]::WriteAllBytes((Join-Path $stage 'source.json'),$meta);" ^
   "      $pages = PageCount $path; [GC]::Collect(); [GC]::WaitForPendingFinalizers(); if ($pages -ne [int]$r.Pages) { throw ('Unexpected page count: ' + $pages) };" ^
-  "      $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash;" ^
+  "      $hash = Digest $path;" ^
   "      if ($old.SHA256 -contains $hash) { throw 'Identical PDF already registered. Check the catalogue.' };" ^
   "      $entry = [pscustomobject][ordered]@{ID=$id;Date=$r.Date;Assembly=$r.Assembly;Pages=$pages;Bytes=$pdf.Length;SHA256=$hash;RetrievedUTC=[datetime]::UtcNow.ToString('o');Source=$url};" ^
   "      $entry | Export-Csv -LiteralPath (Join-Path $stage 'receipt.csv') -Encoding UTF8 -NoTypeInformation;" ^

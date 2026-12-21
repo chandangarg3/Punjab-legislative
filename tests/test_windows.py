@@ -2,6 +2,8 @@
 import csv
 import hashlib
 import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
 import os
 from pathlib import Path
 import shutil
@@ -61,24 +63,35 @@ class DownloadTest(unittest.TestCase):
         self.pdf = blank_pdf(22)
 
     def launch(self, ok=False, status=200, pages=22):
-        (self.tmp/'meta').write_text(json.dumps(self.book))
-        (self.tmp/'pdf').write_bytes(self.pdf)
-        log = self.tmp/'calls'
-        log.write_text('')
-        # Replace the transport only. The Windows runner uses the actual PDF reader.
-        stub = [
-            '    Add-Content -LiteralPath $env:TEST_LOG -Value $url;',
-            "    $data = if ($url.EndsWith('.pdf')) { 'pdf' } else { 'meta' };",
-            '    $res = [Net.Http.HttpResponseMessage]::new([Net.HttpStatusCode][int]$env:TEST_STATUS);',
-            '    $res.Content = [Net.Http.ByteArrayContent]::new([IO.File]::ReadAllBytes((Join-Path $env:TEST_TMP $data)));'
-        ]
+        calls = []
+        book, report = json.dumps(self.book).encode(), self.pdf
+
+        class Reply(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                calls.append('https://punjabassembly.gov.in' + self.path)
+                data = report if self.path.endswith('.pdf') else book
+                self.send_response(status)
+                self.send_header('Content-Length', str(len(data)))
+                if status == 302:
+                    self.send_header('Location', '/unexpected')
+                self.end_headers()
+                self.wfile.write(data)
+
+        server = HTTPServer(('127.0.0.1', 0), Reply)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, args=(0.03,), daemon=True).start()
+        self.addCleanup(server.shutdown)
+        # Keep the registered source unchanged. Redirect only the test client's
+        # transport to a local fixture and never send requests to the Assembly.
         src = (SOURCE/'Download.cmd').read_text('ascii')
-        request = '$res = $client.GetAsync($url).GetAwaiter().GetResult();'
-        self.assertEqual(src.count(request), 1)
-        src = src.replace(request, ' '.join(stub)).replace('Start-Sleep -Seconds 2;', '')
-        self.assertNotIn('GetAsync', src)
-        environment = dict(os.environ, TEST_LOG=str(log), TEST_TMP=str(self.tmp),
-                           TEST_STATUS=str(status), PL_LIST=str(self.jobs), PL_ROOT=str(self.root))
+        self.assertEqual(src.count('$client.GetAsync($url)'), 1)
+        src = src.replace('$client.GetAsync($url)', "$client.GetAsync($url.Replace('https://punjabassembly.gov.in','http://127.0.0.1:%s'))" % server.server_port)
+        src = src.replace('Start-Sleep -Seconds 2;', '').replace('Start-Sleep -Seconds 3;', '')
+        src = src.replace('$handler.AllowAutoRedirect', '$handler.UseProxy = $false; $handler.AllowAutoRedirect')
+        environment = dict(os.environ, PL_LIST=str(self.jobs), PL_ROOT=str(self.root))
         if WIN:
             cmd = self.tmp/'fixture.cmd'
             # Avoid any interaction with the real profile, Explorer or keyboard.
@@ -95,7 +108,7 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(run.returncode, 0 if ok else 1, output)
         if not ok:
             self.assertIn('Stopped:', output)
-        return log.read_text().splitlines(), output
+        return calls, output
 
     def test_first_save_skip_and_integrity(self):
         self.assertEqual(self.launch(True)[0], [BASE+'getbook/1670', BASE+'pdf/1670.pdf'])
