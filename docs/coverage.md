@@ -41,6 +41,6 @@ The [ninth session report](https://cms.neva.gov.in/NeVA/PB/FileStructures/Notice
 | 26 September | 6 | 84–88 | 64 |
 | 29 September | 7 | 89–98 | 69 |
 
-Document links and fingerprints were checked on 18 December 2026. See [the machine-readable register](../data/sources.json) for citations and the complete set of section links. If the browser ignores a page fragment, enter the PDF page number in the viewer. Missing printed references are left blank.
+Document links and fingerprints were checked on 18 December 2026. The 16 December debate was updated on 21 December using the current NeVA listing. See [the machine-readable register](../data/sources.json) for citations and the complete set of section links. If the browser ignores a page fragment, enter the PDF page number in the viewer. Missing printed references are left blank.
 
 The public question and sitting datasets remain empty. The [private index](private-search.md) covers six official reports with numbered entries and bulletin tables, plus three unedited debates with numbered entries. A seventh table comes from the 2018 report without individual entries. The three unedited editions lack independent bulletin checks in this index. The pilot flags unresolved references, number formatting and annexures. Missing records do not establish zero activity or a failure to answer. Publication requires independent checks, documented permission and editorial approval.

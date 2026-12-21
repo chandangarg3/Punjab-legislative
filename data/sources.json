@@ -558,7 +558,7 @@
   },
   {
     "id": "unedited-2026-12-16",
-    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/acb363b3-91a7-40f0-af09-cef32b63f2ee.pdf",
+    "url": "https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/279bff52-6f42-43de-94fc-bc8f146e7225.pdf",
     "kind": "unedited_debate",
     "sitting_date": "2026-12-16",
     "reuse_status": "unknown",
@@ -567,8 +567,8 @@
     "sitting": 10,
     "edition": "unedited",
     "page_count": 85,
-    "sha256": "227609572ef4b0a6ad8c6c515f4f6104f8f1595b702ee4d0f71645698d44a513",
-    "links_checked_on": "2026-12-18",
+    "sha256": "532eb15912350780d44e31bdd47877997bcc5c5eb25daa29253da0570ae51853",
+    "links_checked_on": "2026-12-21",
     "sections": {
       "papers": {
         "pdf_page": 4,

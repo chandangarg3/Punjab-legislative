@@ -30,3 +30,7 @@ The unedited 26 September 2025 debate was available at two addresses with the sa
 ## 21 December 2026
 
 On [PDF page 145 of the 10 March unedited debate](https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/ff9e856c-4fa3-4b65-9012-2d0c57b26e2c.pdf#page=145), the House adjourns until 11 March at 10 a.m. The owner inventory marks 11 March as scheduled until the corresponding document is identified. Both the [business list](https://punjabassembly.gov.in/Business/ListofBusiness) and the [historical search portal](https://punjabassembly.gov.in/vidhan-search) returned HTTP 503 when rechecked from this environment.
+
+### Updated debate link
+
+On 21 December the Punjab NeVA listing linked a [different file for 16 December](https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/279bff52-6f42-43de-94fc-bc8f146e7225.pdf#page=28). Both copies have 85 pages. The currently listed copy includes an expunction note on PDF page 28. The library now points to this copy. The papers and resolution remain on pages 4 and 6. Count this as one unedited debate. The separate bulletin matches the previously registered bulletin by SHA-256.
