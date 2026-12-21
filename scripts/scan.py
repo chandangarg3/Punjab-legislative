@@ -9,6 +9,7 @@ import re
 import subprocess
 import tempfile
 import zipfile
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,7 +72,7 @@ def csv_bytes(rows):
 def export(data):
     """Only structured values are inserted in the template. Escape script end tags."""
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    html = (ROOT / "scripts/scan.html").read_text().replace("__SCAN_DATA__", payload.replace("<", r"\u003c"))
+    html = (ROOT / "scripts/scan.html").read_text(encoding="utf-8").replace("__SCAN_DATA__", payload.replace("<", r"\u003c"))
     files = {"index.html": html.encode(), "records.json": payload.encode()}
     lines = ["Draft machine readings. Consult the scan before citing.", data["sha256"]]
     for page in data["pages"]:
@@ -96,7 +97,7 @@ def review_files(scan_id, folder=FOLDER):
     if not re.fullmatch(r"[a-f0-9]{64}", scan_id):
         raise ValueError("Expected a SHA-256 digest")
     path = folder / scan_id
-    metadata = json.loads((path / "records.json").read_text())
+    metadata = json.loads((path / "records.json").read_text(encoding="utf-8"))
     if metadata["sha256"] != scan_id:
         raise ValueError("Incorrect scan identity")
     files = export(metadata)
@@ -114,12 +115,62 @@ def review_files(scan_id, folder=FOLDER):
     return {"/review/scan/" + name: body for name, body in files.items()}
 
 
+def read_download(folder):
+    """Verify a single Windows download locally. Catalogue order determines page IDs."""
+    with (folder / "receipt.csv").open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        rows = list(reader)
+    fields = {"ID", "Date", "Assembly", "Pages", "Bytes", "SHA256", "RetrievedUTC", "Source"}
+    if (len(rows) != 1 or len(reader.fieldnames) != len(fields) or
+            set(rows[0]) != fields or not all(rows[0].values())):
+        raise ValueError("Expected a single complete downloader receipt")
+    row = rows[0]
+    key, term = row["ID"], row["Assembly"]
+    if not re.fullmatch("[1-9][0-9]{0,8}", key) or not re.fullmatch("[1-9][0-9]?", term):
+        raise ValueError("Invalid document or Assembly number")
+    pdf = folder / (key + ".pdf")
+    url = "https://punjabassembly.gov.in/DigitizationApllication/api/VSSearch/pdf/" + pdf.name
+    if row["Source"] != url or row["Bytes"] != str(pdf.stat().st_size):
+        raise ValueError("Unexpected PDF URL or file size")
+    day = date.fromisoformat(row["Date"])
+    if day.isoformat() != row["Date"] or not row["RetrievedUTC"].endswith("Z"):
+        raise ValueError("Invalid receipt date or UTC timestamp")
+    datetime.fromisoformat(row["RetrievedUTC"][:-1] + "+00:00")
+    book = json.loads((folder / "source.json").read_text(encoding="utf-8-sig"))
+    months = "January February March April May June July August September October November December".split()
+    title = f"{day.day:02} {months[day.month-1]}, {day.year}"
+    suffix = "th" if term in ("11", "12", "13") else {"1": "st", "2": "nd", "3": "rd"}.get(term[-1], "th")
+    if (not isinstance(book, dict) or str(book.get("id")) != key or
+            str(book.get("title")).strip() != title or str(book.get("year")) != str(day.year) or
+            book.get("bookDate") != day.strftime("%d-%m-%Y") or
+            book.get("assemblyName") != term + suffix + " Punjab Legislative Assembly"):
+        raise ValueError("Catalogue and receipt disagree about the sitting")
+    ids = [v.strip() for v in str(book.get("bookpages")).split(",")]
+    if (str(len(ids)) != row["Pages"] or len(set(ids)) != len(ids) or
+            any(not re.fullmatch("[1-9][0-9]*", value) for value in ids)):
+        raise ValueError("Check catalogue page IDs against the receipt")
+    return pdf, dict(sha256=row["SHA256"].lower(), date=row["Date"], assembly=int(term),
+                     document_id=key, source_url=url, retrieved_utc=row["RetrievedUTC"]), ids
+
+
 def build(pdf, notes_path=None, lang=None, tessdata=None):
+    receipt, ids = {}, []
+    if pdf.is_dir():
+        pdf, receipt, ids = read_download(pdf)
     digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
-    notes = json.loads(notes_path.read_text()) if notes_path else {"sha256": digest}
+    if receipt and digest != receipt["sha256"]:
+        raise ValueError("PDF checksum differs from the receipt")
+    notes = json.loads(notes_path.read_text(encoding="utf-8")) if notes_path else {"sha256": digest}
+    if any(k in notes and notes[k] != v for k, v in receipt.items()):
+        raise ValueError("Annotations conflict with the receipt")
+    if notes_path and "sha256" not in notes:
+        raise ValueError("Annotations need a PDF checksum")
+    notes.update(receipt)
     native = subprocess.check_output(["pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-"]).decode().split("\f")
     if native and not native[-1].strip():
         native.pop()
+    if ids and len(ids) != len(native):
+        raise ValueError("PDF page count differs from the catalogue")
     load_notes(notes, digest, len(native))
     sections = notes.get("sections", [])
     pages = []
@@ -146,6 +197,8 @@ def build(pdf, notes_path=None, lang=None, tessdata=None):
                               title=" / ".join(r["title"] for r in relevant),
                               pa=" / ".join(r.get("pa", "") for r in relevant),
                               readings={**alternate, "Embedded": text}))
+            if ids:
+                pages[-1].update(document_id=receipt["document_id"], catalogue_page_id=ids[n-1])
             img.rename(Path(temp) / f"{n}.jpg")
         data = dict(notes, source_file=pdf.name, pages=pages, members=notes.get("members", []),
                     offices=notes.get("offices", []), sections=sections, review_status="pending",
@@ -162,7 +215,7 @@ def build(pdf, notes_path=None, lang=None, tessdata=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("pdf", type=Path)
+    p.add_argument("pdf", type=Path, help="Single PDF or a Windows report folder with receipt.csv and source.json")
     p.add_argument("--notes", type=Path, help="Private annotations bound to this edition")
     p.add_argument("--ocr", help="Optional installed Tesseract languages, e.g. pan+eng")
     p.add_argument("--tessdata", type=Path)

@@ -23,6 +23,14 @@ The scan reader requires Python 3.10 or newer and Poppler's pdftotext and pdftop
     python scripts/scan.py private/report.pdf
     python scripts/preview.py --review --scan DIGEST
 
+You can also give the first command the path to a single [Windows download](../windows/README.txt) folder. For example, run this in PowerShell from the repository root with Python and Poppler installed.
+
+    python scripts/scan.py "$env:USERPROFILE\Punjab Legislative\Assembly 11\1997\1670"
+
+Keep the numbered PDF, receipt.csv and source.json together. Folder import checks the file size, SHA-256, source address, catalogue identity, sitting date, Assembly and page count before saving a private packet. It makes no requests to the Assembly. A matching receipt checks consistency with the saved copy. It cannot authenticate a source or rule out catalogue errors.
+
+The Pages tab accepts a catalogue page ID as a search term. The reader and pages.csv pair each PDF page with the ID at that position in the catalogue. Check the order against the Assembly viewer before citing. If metadata is incomplete or inconsistent, inspect the download and keep the original files intact. A standalone PDF import skips receipt checks and catalogue linking.
+
 Visit /review/scan/ to read the pages. The server exposes images and machine readings for this one edition, including an archive with CSV tables, JSON, a plain-text reading and an HTML reader. Keep this mode private. Extract the ZIP before using index.html. The reader works without external assets. The default preview and plain --review mode omit the scan.
 
 For scanned pages without useful embedded text, use --ocr pan+eng on the first command with the matching Tesseract data installed. Use --tessdata PATH to select a language data directory. The first reading on a page is used in transcript.txt. All readings are retained in records.json.
