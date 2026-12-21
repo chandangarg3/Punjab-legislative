@@ -1,0 +1,23 @@
+name: Check Windows downloader
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows/**'
+      - 'tests/test_windows.py'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the launcher with synthetic responses and the Windows PDF reader
+        run: python -m unittest discover -s tests -p test_windows.py -v
