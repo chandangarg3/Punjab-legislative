@@ -6,10 +6,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 if __package__:
-    from . import page_search, local_batch
+    from . import page_search, local_batch, exchanges, coverage_index
     from .scan import csv_bytes, review_files
     from .check_release import ROOT, main as check
 else:
+    import coverage_index
+    import exchanges
     import local_batch
     from scan import csv_bytes, review_files
     import page_search
@@ -53,8 +55,12 @@ def draft_fields(source, draft, winners):
                              not isinstance(note, list) or len(note) != 2 or
                              not all(isinstance(t, str) and t.strip() for t in note)):
         raise ValueError("Check the note and its evidence page")
+    respondent = draft.get("respondent")
+    if respondent is not None and (not isinstance(respondent, list) or len(respondent) != 2 or
+                                   not all(isinstance(t, str) and t.strip() for t in respondent)):
+        raise ValueError("Invalid reply name")
     seats = winners if source["assembly"] == 16 else {}
-    return dict(candidate=seats.get(draft.get("seat2022")), named=draft.get("named"),
+    return dict(respondent=respondent, candidate=seats.get(draft.get("seat2022")), named=draft.get("named"),
                 co_candidates=[seats[v] for v in draft.get("also", []) if v in seats],
                 portfolio=draft.get("portfolio"), subject=draft.get("title"), category=draft.get("category"),
                 note=note, evidence_page=page, disposition=draft.get("disposition"))
@@ -107,11 +113,11 @@ def index_csv(items, sources):
         row = dict(id=item["id"], review_status="pending", assembly=src["assembly"], session=src["session"],
                    date=src["sitting_date"], edition=src["edition"], kind=item["question_type"],
                    number=item["question_number"], category=item.get("category"),
-                   candidate_2022=candidate.get("name"), constituency_2022=candidate.get("place"),
+                   candidate_2022=candidate.get("name"), party_2022=candidate.get("party"), constituency_2022=candidate.get("place"),
                    co_candidates_2022=" | ".join(person["name"] for person in co),
                    disposition=item.get("disposition"), flags=" | ".join(item.get("flags") or []),
                    printed_page=item.get("printed_page"), source=src["url"], sha256=src["sha256"])
-        for key in ("subject", "portfolio", "named", "note"):
+        for key in ("subject", "portfolio", "named", "respondent", "note"):
             row[key + "_en"], row[key + "_pa"] = item.get(key) or ("", "")
         for label, key in (("entry", "pdf_page"), ("reference", "reference_pdf_page"),
                            ("possible_reply", "response_pdf_page"), ("note", "evidence_page")):
@@ -135,8 +141,12 @@ def routes(with_review=False, scan_id=None):
         history = review_history()
         files["/review/history.json"] = json.dumps(history).encode()
         files["/review/pages.json"], files["/review/tables.json"] = review_index(history)
-        files["/review/question-index.csv"] = index_csv(
-            json.loads(files["/review/pages.json"]), json.loads(files["/data/sources.json"]))
+        items = json.loads(files["/review/pages.json"])
+        sources = json.loads(files["/data/sources.json"])
+        files["/review/question-index.csv"] = index_csv(items, sources)
+        coverage = coverage_index.inventory(sources, items, history)
+        files["/review/coverage.json"] = json.dumps(coverage).encode()
+        files["/review/coverage.csv"] = csv_bytes(list(coverage_index.export(coverage, sources)))
         for key in ("/web/questions.html", "/web/sittings.html", "/web/archive.html"):
             files[key] = files[key].replace(b"<body ", b'<body data-private="true" ')
         for name in ("research.js", "research.css"):
@@ -160,7 +170,7 @@ def routes(with_review=False, scan_id=None):
 
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if self.path != "/review/search" or not hasattr(self.server, "search_index"):
+        if self.path not in ("/review/search", "/review/exchanges") or not hasattr(self.server, "search_index"):
             self.send_error(404)
             return
         try:
@@ -168,9 +178,14 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 1024 or self.headers.get_content_type() != "application/json":
                 raise ValueError()
             query = json.loads(self.rfile.read(size))
-            if not isinstance(query, dict) or query.get("collection") not in ("questions", "reports", "acts"):
+            if not isinstance(query, dict):
+                raise ValueError("Expected object")
+            if self.path == "/review/exchanges":
+                matches = exchanges.find(self.server.exchanges, query.get("term"), query.get("field"))
+            elif query.get("collection") in ("questions", "reports", "acts"):
+                matches = page_search.find(self.server.search_index[query["collection"]], query.get("term"))
+            else:
                 raise ValueError("Unknown collection")
-            matches = page_search.find(self.server.search_index[query["collection"]], query.get("term"))
         except (ValueError, UnicodeError):
             self.send_error(400)
             return
@@ -230,4 +245,5 @@ if __name__ == "__main__":
         server.files = routes(args.review, args.scan)
         if args.review:
             server.search_index = page_search.collections()
+            server.exchanges = exchanges.build()
         server.serve_forever()

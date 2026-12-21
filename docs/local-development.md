@@ -34,3 +34,14 @@ Optional --notes private/notes.json accepts a JSON object with sha256 matching t
 - sections uses title, optional pa, page and the inclusive end page.
 
 Annotation is separate from text extraction. The seat check compares distinct page and seat number pairs against the supplied directory. It cannot verify member identities, roles or answers. A changed annotation set for an existing digest requires moving the earlier private/scans/DIGEST folder to a private backup first. No step writes to the publication datasets.
+
+## Static build for a project subpath
+
+Run from the repository root with a new, empty site parent and an unused destination directory.
+
+```sh
+python scripts/build_static.py private/site/Punjab-legislative
+python -m http.server 3110 --bind 127.0.0.1 --directory private/site
+```
+
+Open http://127.0.0.1:3110/Punjab-legislative/ and exercise the four navigation links in both languages. Serve only the clean site parent created for this test. The builder runs release validation, copies only the default preview allowlist and adjusts the data URLs relative to the project root. It refuses to merge with an existing site directory. The root index opens the source library. The build excludes the Python server, draft data, OCR files and scan routes. It does not enable GitHub Pages, deploy, contact a third party or change publication permissions.

@@ -183,14 +183,16 @@ function display() {
   const research = questions && view==='review' && typeof researchView==='function';
   if (research && researchView()) return;
   const term = $('q').value.trim().normalize().toLowerCase();
+  if (research && waitForText(term)) return;
   const rows = available.filter(r => r.sitting_date.startsWith($('year').value) &&
     (!questions || !$('member').value || [r.candidate,...(r.co_candidates||[])].some(m=>String(m?.seat)===$('member').value)) &&
     (!questions || !$('portfolio').value || r.portfolio?.[0]===$('portfolio').value) &&
     (!$('category').value || r.category === $('category').value) &&
     (!$('type').value || r.question_type === $('type').value) &&
     (!research || includeEntry(r)) &&
-    [r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.note?.join(' '),r.named?.join(' '),r.co_candidates?.map(m=>m.name+' '+m.place).join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
-      .join(' ').normalize().toLowerCase().includes(term));
+    ((research && $('field').value) ||
+    [r.respondent?.join(' '),r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.note?.join(' '),r.named?.join(' '),r.co_candidates?.map(m=>m.name+' '+m.place).join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
+      .join(' ').normalize().toLowerCase().includes(term)));
   if (research) totals(rows);
   $('status').textContent = rows.length+' / '+available.length;
   $('csv').hidden = view==='sources' || !questions || !rows.length;
@@ -213,6 +215,7 @@ function display() {
   }
   $('csv').onclick = () => {
     const entries=view==='review' ? rows.map(r=>({
+      ...(research ? hitExport(r) : {}),
       edition:r.doc.edition, review_status:'pending', reuse_status:'unknown', id:r.id, assembly:r.doc.assembly,
       sitting_date:r.sitting_date, question_number:r.question_number, question_type:r.question_type,
       subject_draft:r.subject?.[pa], portfolio_draft:r.portfolio?.[pa], member_draft:r.candidate?.name,
@@ -271,7 +274,7 @@ async function initRecords() {
     available.sort((a,b)=>b.sitting_date.localeCompare(a.sitting_date));
   } catch { error = true; available = []; }
   const params = new URLSearchParams(location.search);
-  $('q').value = params.get('date') || params.get('q') || '';
+  $('q').value = (view==='review'&&questions?'':params.get('date')) || params.get('q') || '';
   heading();
   for (const id of ['year','type','category',...extraFilters]) {
     if ([...$(id).options].some(o=>o.value===params.get(id))) $(id).value = params.get(id);
@@ -281,5 +284,5 @@ async function initRecords() {
 $('language').onclick = () => { pa = 1-pa; heading(); display(); };
 $('category').onchange = $('q').oninput = $('year').onchange = $('type').onchange = display;
 for (const key of extraFilters) $(key).onchange = display;
-$('reset').onclick = () => { if ($('edition')) $('edition').value=''; if ($('stage')) $('stage').value=''; for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
+$('reset').onclick = () => { for(const sel of document.querySelectorAll('.records select')) sel.value=''; for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
 initRecords();

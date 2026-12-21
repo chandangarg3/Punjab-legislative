@@ -45,3 +45,27 @@ python scripts/preview.py --review
 ```
 
 Visit /review/local/ on localhost or an authenticated HTTPS preview. Choose permitted PDFs or a folder. The reader compares file fingerprints, skips duplicate copies and searches embedded text in this tab. Its network policy blocks outgoing connections from the reader. Search terms and chosen files stay on the device. The CSV contains page references, filenames, flags and fingerprints. Close or reload the tab to discard the index. Check pages with little text separately using the [scan reader](local-development.md#reading-a-scanned-report-privately). A folder search does not add files to the source register.
+
+## Search within an entry
+
+Run the pilot import again after changes to the heading rules. The owner server builds its field index at startup using the private review packets and the staged pages. These commands inspect the index or write local line-by-line readings for further checking.
+
+```sh
+python scripts/prepare_review.py
+python scripts/exchanges.py
+python scripts/exchanges.py --save
+```
+
+The last command regenerates machine readings in private/exchanges. Keep manual corrections separately. Each reading retains the source fingerprint, record ID, PDF page and original line number. A field stops at a physical question or reference boundary, a detected speaker change, divider or change of business. The reply begins at the separate reply anchor even if a member interrupted the question. Annexure references end preceding entries. Procedural references without a question and reply are excluded. The engine can miss a heading, confuse a table with speech, clip a sentence or include a follow-up. Inspect the original and surrounding pages before drawing conclusions.
+
+When a Punjabi reading exists, the engine compares consecutive groups of three characters to each native line on the same page. It uses both readings only when the best similarity is at least 0.48 and leads the runner-up by at least 0.12. These are matching heuristics, not probabilities of correct transcription. A missing match leaves the native reading in place.
+
+Use **Question text**, **Opening reply** or **Question or reply** in the search bar. All terms must be present in a single field of one dated entry. Terms may span pages. Search matches show pages contributing one or more terms. The private POST endpoint returns only IDs, matched fields and PDF page numbers. **Search PDF pages** remains useful for later discussion or text that could not be segmented.
+
+A digest-bound respondent pair in private/subjects.json names the possible reply speaker in English and Punjabi. The speaker can differ from the minister responsible for the portfolio. Confirm the heading on the reply page. The party filter uses the 2022 election directory. Combining member and party filters requires the same person to satisfy both, including any co-asker. Search links contain query terms. Keep private links and exports within the review team.
+
+## Coverage
+
+The Coverage tab groups the 16th Assembly by session and date. Individual entry counts include procedural references. The distinct count uses type and number within a session and leaves each dated record intact. A session comparison preserves the meanings of PRS admissions and oral answers. Neither determines how many entries are missing.
+
+The coverage CSV includes dated evidence, scheduled dates without reports and sessions for which no dated document has been indexed. Blank cells represent unavailable counts. A numerical zero is used only for a count within indexed entries. A direct document for a scheduled date supersedes the schedule pointer. The export is an inventory of the material at hand and can omit dates for which no evidence was found.

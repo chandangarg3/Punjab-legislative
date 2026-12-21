@@ -13,6 +13,9 @@ NUMBER = re.compile(r"^(\*?)(\d{3,4})\s*([.H])\s*(?=[\u0a00-\u0a7f])")
 # Preserve the extracted, sometimes corrupted, reference line in the private packet.
 REFERENCE = re.compile(r"^[\u0a00-\u0a7f ]{1,36}(?:ਸ਼|ਸ਼)ਨ ਨੰ(?:ਬਰ)?:? *(\d{3,4})[*\uf02a]*$")
 SPEAKER = re.compile(r"^[\u0a00-\u0a7f][^:]{2,74}:")
+# Limit speaker detection to forms found in the registered editions. Questions
+# and tables often contain a colon after an instruction or a column label.
+REPLY_PREFIX = re.compile(r"^(?:ਸਰਦ|ਸਰ ਾ|ਸ਼|ਡਾਕ|ਿਾਕ|ਸਥਾ|ਥਦ|ਵਦ|ਵਿੱ|ਖੇਤ|ਸਵੱ|ਸਰੀ|ਸ਼|ਸਦ|ਸੰ ਸ|ਜਵਾਬ:)")
 END = ("MATTERS RAISED DURING ZERO HOUR", "FELICITATING ALL WOMEN")
 
 
@@ -86,7 +89,7 @@ def anchors(lines, kind, *, flag_missing_star=False):
             if "ਮਾਈਕ ਤੋਂ" in value:
                 current["flags"].append("interruption")
                 continue
-            if SPEAKER.match(value) and not value.startswith("ਮਾਣਯੋਗ"):
+            if SPEAKER.match(value) and REPLY_PREFIX.match(value):
                 current.update(response_pdf_page=page, response_line=line, response_heading=value)
 
 
