@@ -1,6 +1,7 @@
 'use strict';
 Object.assign(labels,{
   era:['Punjab Vidhan Sabha · 2002–2026','ਪੰਜਾਬ ਵਿਧਾਨ ਸਭਾ · 2002–2026'],
+  inventory:['Document inventory','ਦਸਤਾਵੇਜ਼ਾਂ ਦੀ ਸੂਚੀ'],
   historyTitle:['Assembly archive','ਵਿਧਾਨ ਸਭਾ ਪੁਰਾਲੇਖ'],
   members:['Members','ਮੈਂਬਰ'], sessions:['Sessions','ਇਜਲਾਸ'], acts:['Acts','ਕਾਨੂੰਨ'],
   bills:['Bills','ਬਿੱਲ'], yearsTab:['Coverage','ਉਪਲਬਧਤਾ'],
