@@ -14,6 +14,10 @@ python scripts/preview.py
 
 Open http://127.0.0.1:3000/web/ in a browser. No packages, credentials or source downloads are required for the library. Restart after changing files.
 
+## Save an Assembly report on Windows
+
+[Instructions for the Windows downloader](windows/README.txt). Extract the project ZIP and open the windows folder. Run Download.cmd and review the list before confirming. The sample list selects only document 1670. The files stay in the user's local archive, separate from the website and its publication datasets.
+
 ## Current scope
 
 The [archive](web/archive.html) tracks coverage from 2002 through 2026. The library links to selected reports from the 15th and 16th Assemblies. The [historical workflow](docs/history.md) adds a local election directory, a session comparison, Bills and an Act catalogue to the owner preview. Its topic guides are starting points for research. It does not judge representatives, verify policy outcomes or count all Assembly activity. English and Punjabi navigation labels are editorial aids. Consult the original for exact wording.
