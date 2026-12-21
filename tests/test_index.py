@@ -93,3 +93,19 @@ class InventoryTest(unittest.TestCase):
             with patch.object(preview, 'routes', return_value={'/review/pages.json':b'{}'}):
                 with self.assertRaises(ValueError):
                     build_static.build(Path(tmp)/'leak')
+
+
+class SchemeEvidenceTest(unittest.TestCase):
+    def test_tags_bound_to_edition_field_and_page(self):
+        src = dict(sha256='x', assembly=16, page_count=5)
+        tag = dict(field='reply', pdf_page=3, label=['Test', 'ਜਾਂਚ'])
+        item = preview.draft_fields(src, dict(sha256='x', schemes=[tag]), {})
+        self.assertEqual(item['schemes'], [tag])
+        self.assertFalse(preview.draft_fields(src, dict(sha256='y', schemes=[tag]), {})['schemes'])
+        preview.check_tag_pages([dict(id='a', **item)], {'a': {'reply': {3: set()}}})
+        for bad in ({}, {'a':{'reply': {2: set()}}}, {'a':{'question': {3: set()}}}):
+            with self.assertRaises(ValueError):
+                preview.check_tag_pages([dict(id='a', **item)], bad)
+        for changed in [dict(label=['only']), dict(field='extra'), dict(pdf_page=6), dict(raw='quote')]:
+            with self.assertRaises(ValueError):
+                preview.draft_fields(src, dict(sha256='x', schemes=[dict(tag, **changed)]), {})

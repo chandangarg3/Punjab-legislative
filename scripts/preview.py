@@ -59,8 +59,17 @@ def draft_fields(source, draft, winners):
     if respondent is not None and (not isinstance(respondent, list) or len(respondent) != 2 or
                                    not all(isinstance(t, str) and t.strip() for t in respondent)):
         raise ValueError("Invalid reply name")
+    schemes = draft.get("schemes", [])
+    if not isinstance(schemes, list):
+        raise ValueError("Expected scheme list")
+    for tag in schemes:
+        if (not isinstance(tag, dict) or set(tag) != {"label", "field", "pdf_page"} or
+                tag["field"] not in ("question", "reply") or type(tag["pdf_page"]) is not int or
+                not 1 <= tag["pdf_page"] <= source["page_count"] or not isinstance(tag["label"], list) or
+                len(tag["label"]) != 2 or not all(isinstance(t, str) and t.strip() for t in tag["label"])):
+            raise ValueError("Check scheme label and evidence")
     seats = winners if source["assembly"] == 16 else {}
-    return dict(respondent=respondent, candidate=seats.get(draft.get("seat2022")), named=draft.get("named"),
+    return dict(schemes=schemes, respondent=respondent, candidate=seats.get(draft.get("seat2022")), named=draft.get("named"),
                 co_candidates=[seats[v] for v in draft.get("also", []) if v in seats],
                 portfolio=draft.get("portfolio"), subject=draft.get("title"), category=draft.get("category"),
                 note=note, evidence_page=page, disposition=draft.get("disposition"))
@@ -117,6 +126,11 @@ def index_csv(items, sources):
                    co_candidates_2022=" | ".join(person["name"] for person in co),
                    disposition=item.get("disposition"), flags=" | ".join(item.get("flags") or []),
                    printed_page=item.get("printed_page"), source=src["url"], sha256=src["sha256"])
+        tags = item.get("schemes", [])
+        for i, lang in enumerate(("en", "pa")):
+            row["scheme_draft_" + lang] = " | ".join(t["label"][i] for t in tags)
+        row["scheme_evidence"] = " | ".join(
+            f"{t['field']} {src['url']}#page={t['pdf_page']}" for t in tags)
         for key in ("subject", "portfolio", "named", "respondent", "note"):
             row[key + "_en"], row[key + "_pa"] = item.get(key) or ("", "")
         for label, key in (("entry", "pdf_page"), ("reference", "reference_pdf_page"),
@@ -166,6 +180,13 @@ def routes(with_review=False, scan_id=None):
                 target, target + b'<p><a href="/review/scan/">Open the scanned report</a>'
                 b' &middot; Private review</p>')
     return files
+
+
+def check_tag_pages(items, index):
+    for item in items:
+        for tag in item.get("schemes", []):
+            if tag["pdf_page"] not in index.get(item["id"], {}).get(tag["field"], {}):
+                raise ValueError("Scheme tag does not match the cited field in " + item["id"])
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -246,4 +267,5 @@ if __name__ == "__main__":
         if args.review:
             server.search_index = page_search.collections()
             server.exchanges = exchanges.build()
+            check_tag_pages(json.loads(server.files["/review/pages.json"]), server.exchanges)
         server.serve_forever()

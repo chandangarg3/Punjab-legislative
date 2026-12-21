@@ -135,3 +135,11 @@
   .ledger summary span{font-size:12px}
   .ledgerBody{padding:0 12px 14px}
 }
+.schemeLine,.schemeBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:14px;margin:10px 0}
+.schemeLine a:first-child{font-weight:600;border-radius:5px;background:#e8efe1;color:var(--green);padding:6px 11px;text-decoration:none}
+.schemeLine a:first-child:hover{background:#dce7d2}
+.schemeBar select{width:calc((100% - 27px)/4);padding:10px 14px;border:1px solid var(--rule);border-radius:6px;background:white;text-overflow:ellipsis}
+.schemeBar select:has(option:checked:not([value=""])){background:#e5efe6;font-weight:600;color:var(--green)}
+.schemeBar a{font-weight:600}
+@media(max-width:930px){.schemeBar select{width:calc((100% - 9px)/2)}}
+@media(max-width:660px){.schemeBar select{width:100%;font-size:13px;padding:9px 6px}.schemeBar a{font-size:13px}}

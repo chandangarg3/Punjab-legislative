@@ -62,6 +62,23 @@ function raiseSelect(id,options){
 let hitMap=new Map(), resultKey='', queryTimer, queryRun=0;
 const peopleFor=r=>[r.candidate,...(r.co_candidates||[])].filter(Boolean);
 const partyName=x=>x==='AAAP'?'AAP':x;
+function schemeOptions(){
+  const tags=new Map();
+  for(const r of available)for(const {label} of r.schemes||[]){
+    if(!tags.has(label[0]))tags.set(label[0],{label,ids:new Set()});
+    tags.get(label[0]).ids.add(r.id);
+  }
+  return [...tags.values()].sort((a,b)=>b.ids.size-a.ids.size||a.label[pa].localeCompare(b.label[pa]));
+}
+function schemeLinks(row,box){
+  for(const tag of row.schemes||[]){
+    const line=element('div','schemeLine');
+    const a=link(row.doc.url+'#page='+tag.pdf_page);
+    a.textContent=(tag.field==='question'?say('Question','ਸਵਾਲ'):say('Opening reply','ਮੁੱਢਲਾ ਜਵਾਬ'))+' · '+t('pdf')+' '+tag.pdf_page+' →';
+    line.append(browse({scheme:tag.label[0]},tag.label[pa]),a);
+    box.append(line);
+  }
+}
 function filterSetup(){
   const parties=[...new Set(available.flatMap(peopleFor).map(m=>m.party))].sort();
   raiseSelect('party',[['','All parties · 2022 election','ਸਾਰੀਆਂ ਪਾਰਟੀਆਂ · 2022 ਚੋਣ'],
@@ -77,9 +94,16 @@ function filterSetup(){
     ...sessions.map(n=>[n,'Session '+n,'ਇਜਲਾਸ '+n])]);
   raiseSelect('field',[['','Index & notes','ਸੂਚੀ ਤੇ ਸਾਰ'],['question','Question text','ਸਵਾਲ ਦੀ ਲਿਖਤ'],
     ['reply','Opening reply','ਮੁੱਢਲਾ ਜਵਾਬ'],['both','Question or reply','ਸਵਾਲ ਜਾਂ ਜਵਾਬ']]);
+  const tags=schemeOptions();
+  raiseSelect('scheme',[['','All schemes & programmes','ਸਾਰੀਆਂ ਸਕੀਮਾਂ ਅਤੇ ਪ੍ਰੋਗਰਾਮ'],
+    ...tags.map(t=>[t.label[0],...t.label])]);
   if(!$('fieldHelp')){
     const help=element('p','fieldHelp');help.id='fieldHelp';
-    $('relations').after(help);
+    const row=element('div','schemeBar');
+    const details=browse({scope:'topics'},'','schemeList');
+    details.id='schemeList';
+    row.append($('scheme'),details);
+    $('relations').after(row,help);
     $('explore').querySelector('.tools').prepend($('field'));
     $('q').setAttribute('aria-describedby','fieldHelp');
     const copy=button('',async()=>{
@@ -91,6 +115,8 @@ function filterSetup(){
     const notice=element('small');notice.id='copiedQuery';notice.setAttribute('role','status');
     $('csv').before(copy);$('results').before(notice);
   }
+  $('schemeList').textContent=tags.length+say(' selected programme tags →',' ਚੁਣੇ ਪ੍ਰੋਗਰਾਮ ਟੈਗ →');
+  $('scheme').parentElement.hidden=!tags.length;
   $('copiedQuery').textContent='';
   $('copyQuery').textContent=say('Copy search link','ਖੋਜ ਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ');
   const textMode=Boolean($('field').value);
@@ -141,13 +167,16 @@ function hitLinks(row,box){
 }
 function hitExport(r){
   const hits=hitMap.get(r.id);
-  return {speaker_draft_en:r.respondent?.[0],speaker_draft_pa:r.respondent?.[1],
+  return {scheme_draft_en:r.schemes?.map(s=>s.label[0]).join(' | '),scheme_draft_pa:r.schemes?.map(s=>s.label[1]).join(' | '),
+    scheme_evidence:r.schemes?.map(s=>s.field+' '+r.doc.url+'#page='+s.pdf_page).join(' | '),
+    speaker_draft_en:r.respondent?.[0],speaker_draft_pa:r.respondent?.[1],
     party_at_election_2022:r.candidate?.party,co_parties_2022:r.co_candidates.map(m=>m.party).join(' / '),
     question_match_pages:hits?.question?.join(' | '),opening_reply_match_pages:hits?.reply?.join(' | ')};
 }
 function includeEntry(r){
   const party=$('party').value, member=$('member').value;
   if((party||member)&&!peopleFor(r).some(m=>(!party||m.party===party)&&(!member||String(m.seat)===member)))return false;
+  if($('scheme').value&&!r.schemes?.some(t=>t.label[0]===$('scheme').value))return false;
   if($('day').value&&r.sitting_date!==$('day').value)return false;
   if($('session').value&&String(r.doc.session)!==$('session').value)return false;
   if($('respondent').value&&r.respondent?.[0]!==$('respondent').value)return false;
@@ -182,6 +211,7 @@ function enhanceEntry(row,box){
     for(const m of row.co_candidates)line.append(browse({member:m.seat},m.name+' ('+m.place+')'));
     if(rel)rel.after(line);else box.append(line);
   }
+  schemeLinks(row,box);
   hitLinks(row,box);
   if(row.note)box.append(element('p','analysisLine',row.note[pa]));
   if(row.reference_pdf_page)box.append(element('p','flag',say('The full entry is in an annexure.','ਪੂਰਾ ਵੇਰਵਾ ਅੰਤਿਕਾ ਵਿੱਚ ਹੈ।')));
@@ -215,6 +245,7 @@ function recordDetail(row,host){
     main.append(element('p','briefEmpty',say('No summary has been prepared. Use the page links to read the exchange in context.','ਹਾਲੇ ਸਾਰ ਤਿਆਰ ਨਹੀਂ ਹੋਇਆ। ਪੂਰੀ ਚਰਚਾ ਪੜ੍ਹਨ ਲਈ ਮੂਲ ਪੰਨੇ ਵੇਖੋ।')));
   }
   if(row.flags.includes('star_absent_in_starred_section'))main.append(element('p','flag',say('No star is visible beside this number. The classification follows the section heading.','ਨੰਬਰ ਨਾਲ ਤਾਰਾ ਨਹੀਂ ਦਿਸਦਾ। ਕਿਸਮ ਭਾਗ ਦੇ ਸਿਰਲੇਖ ਅਨੁਸਾਰ ਹੈ।')));
+  schemeLinks(row,main);
   hitLinks(row,main);
   if(row.candidate||row.named){
     const people=element('div','memberList');
@@ -371,6 +402,15 @@ async function pageView(host){
 function collectionView(host){
   host.append(element('h1','',say('Browse by topic','ਵਿਸ਼ੇ ਅਨੁਸਾਰ ਵੇਖੋ')),
     element('p','scopeNote',say('Counts describe this selection only. Topics are draft labels. A repeated entry can appear on several dates.','ਗਿਣਤੀ ਇਸ ਸੰਗ੍ਰਹਿ ਦੀ ਹੈ। ਵਿਸ਼ੇ ਮੁੱਢਲੇ ਹਨ। ਇੱਕ ਸਵਾਲ ਦਾ ਹਵਾਲਾ ਕਈ ਮਿਤੀਆਂ ਉੱਤੇ ਹੋ ਸਕਦਾ ਹੈ।')));
+  const schemes=schemeOptions();
+  if(schemes.length){
+    const cloud=element('div','topicTags');
+    for(const tag of schemes)cloud.append(browse({scheme:tag.label[0]},tag.label[pa]+' · '+tag.ids.size));
+    host.append(element('h2','',say('Schemes & programmes','ਸਕੀਮਾਂ ਅਤੇ ਪ੍ਰੋਗਰਾਮ')),
+      element('p','scopeNote',say('Selected mentions in a question or opening reply. Each tag links to dated entries with a source page. Untagged records may also refer to a scheme.',
+        'ਸਵਾਲ ਜਾਂ ਮੁੱਢਲੇ ਜਵਾਬ ਵਿੱਚ ਚੁਣੇ ਹਵਾਲੇ। ਹਰ ਟੈਗ ਤੋਂ ਮਿਤੀ ਅਤੇ ਸਰੋਤ ਪੰਨਾ ਵੇਖੋ। ਹੋਰ ਰਿਕਾਰਡਾਂ ਵਿੱਚ ਵੀ ਸਕੀਮ ਦਾ ਜ਼ਿਕਰ ਹੋ ਸਕਦਾ ਹੈ।')),
+      cloud,element('h2','',t('topics')));
+  }
   const group=element('div','topicGrid');
   for(const [name,labels] of Object.entries(categories)){
     const found=available.filter(v=>v.category===name);

@@ -69,3 +69,9 @@ A digest-bound respondent pair in private/subjects.json names the possible reply
 The Coverage tab groups the 16th Assembly by session and date. Individual entry counts include procedural references. The distinct count uses type and number within a session and leaves each dated record intact. A session comparison preserves the meanings of PRS admissions and oral answers. Neither determines how many entries are missing.
 
 The coverage CSV includes dated evidence, scheduled dates without reports and sessions for which no dated document has been indexed. Blank cells represent unavailable counts. A numerical zero is used only for a count within indexed entries. A direct document for a scheduled date supersedes the schedule pointer. The export is an inventory of the material at hand and can omit dates for which no evidence was found.
+
+## Schemes and programmes
+
+The Topics tab lists selected programmes mentioned in indexed questions or opening replies. The number beside a tag counts dated entries. Use the scheme filter alongside other filters. Each label opens matching entries, and its adjacent evidence link opens the relevant source page. A mention does not establish expenditure, eligibility, delivery or effectiveness. An untagged record may still discuss a programme.
+
+An optional schemes list in each digest-bound draft contains objects with label (English and Punjabi text pair), field (question or reply), and pdf_page (one-based integer). The server checks the page against the corresponding indexed field before serving. This checks location only. Review the wording against the page and distinguish similarly named schemes before approving a label.

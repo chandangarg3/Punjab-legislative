@@ -191,7 +191,7 @@ function display() {
     (!$('type').value || r.question_type === $('type').value) &&
     (!research || includeEntry(r)) &&
     ((research && $('field').value) ||
-    [r.respondent?.join(' '),r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.note?.join(' '),r.named?.join(' '),r.co_candidates?.map(m=>m.name+' '+m.place).join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
+    [r.schemes?.map(tag=>tag.label.join(' ')).join(' '),r.respondent?.join(' '),r.question_number,r.sitting_date,dateText(r,0),dateText(r,1),r.subject?.join(' '),categories[r.category]?.join(' '),r.candidate?.name,r.candidate?.place,r.portfolio?.join(" "),r.note?.join(' '),r.named?.join(' '),r.co_candidates?.map(m=>m.name+' '+m.place).join(' '),r.member,r.topic,r.department,r.question_text,r.answer_text]
       .join(' ').normalize().toLowerCase().includes(term)));
   if (research) totals(rows);
   $('status').textContent = rows.length+' / '+available.length;
