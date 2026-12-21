@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore original Punjab Vidhan Sabha documents by sitting and topic. Follow questions, find government replies and save page citations.">
+  <title>Source library · Punjab Legislative</title>
+  <link rel="stylesheet" href="library.css">
+  <script src="library.js" defer></script>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+</head>
+<body>
+  <a href="#library" class="skip" data-t="skip">Skip to records</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html" lang="en"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 12 12 9 15 2 25 1 29 9 39 12v4H3ZM5 18h5v14H5zm9 0h5v14h-5zm9 0h5v14h-5zm9 0h5v14h-5zM1 34h40v3H1Z" fill="currentColor"/><path d="M14 10h14" stroke="white" stroke-width="1.5"/></svg>Punjab Legislative</a>
+      <nav aria-label="Primary">
+        <a aria-current="page" href="index.html" data-t="library">Source library</a>
+        <a href="questions.html" data-t="questions">Questions</a>
+        <a href="sittings.html" data-t="statistics">Sitting statistics</a>
+        <a href="archive.html" data-t="archive">Archive</a>
+      </nav>
+      <button id="language" lang="pa"><span data-icon="globe"></span><span id="switch">ਪੰਜਾਬੀ</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="masthead">
+      <div class="wrap banner">
+        <div class="intro">
+          <div class="kicker" data-t="assembly">Punjab Vidhan Sabha · India</div>
+          <h1 data-t="title">Assembly records</h1>
+          <p data-t="lead">Explore questions, government replies and bulletins from selected sittings of the Punjab Legislative Assembly.</p>
+        </div>
+        <img src="assembly.svg" alt="" width="640" height="294">
+      </div>
+    </div>
+    <div class="wrap" id="library">
+      <div class="tools" role="search">
+        <label class="search"><span data-icon="search"></span><input type="search" id="query" data-label="search" autocomplete="off" placeholder="Search dates, topics or sections"></label>
+        <label class="select"><span data-icon="calendar"></span><select id="year" data-label="years"></select><span data-icon="down"></span></label>
+        <label class="select"><span data-icon="filter"></span><select id="section" data-label="sections"></select><span data-icon="down"></span></label>
+        <button id="saved" aria-pressed="false"><span data-icon="bookmark"></span><span data-t="saved">Saved</span> <span id="savedCount">0</span></button>
+      </div>
+      <div class="columns">
+        <section class="catalog" aria-labelledby="resultsTitle">
+          <div class="heading">
+            <h2 id="resultsTitle" data-t="results">Sitting documents</h2>
+            <span id="count" role="status"></span>
+            <button id="clear" hidden data-t="reset">Clear filters</button>
+          </div>
+          <div id="prompt" hidden></div>
+          <div id="list"><noscript>Enable JavaScript to browse the library, or <a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener">visit Punjab NeVA</a>.</noscript></div>
+        </section>
+        <aside>
+          <a class="history-link" href="archive.html"><span data-t="archive"></span> 2002–2026 <span data-icon="right"></span></a>
+          <h2 data-t="topics">Explore by topic</h2>
+          <div id="topics"></div>
+          <p class="hint" data-t="topicHint">Topic links point to selected pages. They do not measure how often an issue was raised.</p>
+          <section class="note">
+            <h3><span data-icon="book"></span><span data-t="use">Reading the record</span></h3>
+            <p data-t="useText">Check the printed page when citing a reply. Save a page to add your own follow-up notes.</p>
+            <a href="#method" data-t="learn">How to verify a source</a>
+          </section>
+        </aside>
+      </div>
+      <section id="method">
+        <h2 data-t="method">Methodology</h2>
+        <div class="method-grid">
+          <div><h3 data-t="what">Source coverage</h3><p data-t="coverage"></p></div>
+          <div><h3 data-t="how">Checking a reply</h3><p data-t="explain"></p></div>
+          <div><h3 data-t="why">Reuse &amp; corrections</h3><p data-t="rights"></p>
+            <a href="https://neva.gov.in/Home/Policies" target="_blank" rel="noopener" data-t="policy">NeVA policies</a> ·
+            <a href="https://github.com/chandangarg3/Punjab-legislative/issues/new" target="_blank" rel="noopener" data-t="correction">Report a link error</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="wrap"><span data-t="independent"></span><a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener" data-t="neva">Punjab NeVA</a></div></footer>
+  <div id="notice" role="status"></div>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="notes">
+      <div class="heading"><h2 id="editTitle" data-t="follow"></h2><button type="button" id="close" data-label="close" data-icon="x"></button></div>
+      <p id="reference"></p>
+      <label><span data-t="statement"></span><textarea rows="3" maxlength="2500" id="observation"></textarea></label>
+      <label><span data-t="next"></span><textarea rows="3" maxlength="2500" id="followUp"></textarea></label>
+      <label><span data-t="more"></span><input type="url" id="evidence" maxlength="1500" placeholder="https://" pattern="https://.+"></label>
+      <p class="hint" data-t="local"></p>
+      <button class="primary" data-t="save"></button>
+    </form>
+  </dialog>
+</body>
+</html>
