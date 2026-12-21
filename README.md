@@ -14,6 +14,14 @@ python scripts/preview.py
 
 Open http://127.0.0.1:3000/web/ in a browser. No packages, credentials or source downloads are required for the library. Restart after changing files.
 
+## Prepare a document inventory
+
+The [document inventory](https://chandangarg3.github.io/Punjab-legislative/inventory.html) lists selected NeVA sources and gaps by year. The [Windows kit](https://github.com/chandangarg3/Punjab-legislative/archive/refs/heads/windows-downloader.zip) includes the same page for offline use. To build a fresh kit locally, run `python scripts/inventory.py private/windows-kit` with a new destination.
+
+Add dated Assembly viewer links, local catalogue responses or compatible public result JSON. Importing the downloader register excludes previously saved IDs. The lookup list contains only the visible, unregistered Assembly IDs with no conflicts. Catalogue.cmd checks each selected ID against the public catalogue and prepares a separate download folder. Review the resulting list before starting any PDF downloads.
+
+The parser recognizes dated book objects with an ID and catalogue fields. The actual search response format and pagination still need a live sample. Search matches can omit records. Compare unique IDs and individual editions with independent sitting evidence. No tool guesses consecutive IDs.
+
 ## Save an Assembly report on Windows
 
 [Instructions for the Windows downloader](windows/README.txt). Extract the project ZIP and open the windows folder. Run Download.cmd and review the list before confirming. The sample list selects only document 1670. The files stay in the user's local archive, separate from the website and its publication datasets.

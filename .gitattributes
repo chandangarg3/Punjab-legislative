@@ -1,3 +1,4 @@
 windows/Download.cmd text eol=crlf
 windows/records.csv text eol=crlf
 windows/README.txt text eol=crlf
+windows/Catalogue.cmd text eol=crlf

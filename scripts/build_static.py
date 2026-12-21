@@ -10,7 +10,7 @@ else:
 
 def build(target):
     files = preview.routes()
-    if set(files) != {"/" + name for name in preview.PUBLIC}:
+    if set(files) != {"/" + name for name in preview.PUBLIC} | {"/web/inventory.html"}:
         raise ValueError("Unexpected preview file")
     output = {".nojekyll": b""}
     for path, body in files.items():

@@ -6,11 +6,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 if __package__:
-    from . import page_search, local_batch, exchanges, coverage_index
+    from . import inventory, page_search, local_batch, exchanges, coverage_index
     from .scan import csv_bytes, review_files
     from .check_release import ROOT, main as check
 else:
     import coverage_index
+    import inventory
     import exchanges
     import local_batch
     from scan import csv_bytes, review_files
@@ -150,6 +151,7 @@ def routes(with_review=False, scan_id=None):
     if check():
         raise ValueError("Validation failed")
     files = {"/" + key: (ROOT / key).read_bytes() for key in PUBLIC}
+    files["/web/inventory.html"] = inventory.build()
     if with_review:
         files["/review/index.html"] = (ROOT / "scripts/review.html").read_bytes()
         history = review_history()

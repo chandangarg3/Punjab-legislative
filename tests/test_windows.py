@@ -33,8 +33,8 @@ def blank_pdf(n):
     return out + f'\ntrailer\n<< /Size {len(entries)} /Root 1 0 R >>\nstartxref\n{offset}\n%%EOF\n'.encode()
 
 
-def command_lines():
-    cmd = (SOURCE / 'Download.cmd').read_text('ascii')
+def command_lines(name="Download.cmd"):
+    cmd = (SOURCE / name).read_text('ascii')
     body = cmd.split('-Command ^\n')[1].split('\nif errorlevel')[0]
     lines = [line.strip().removesuffix(' ^') for line in body.splitlines()]
     assert all(line.startswith('"') and line.endswith('"') and line.count('"') == 2 for line in lines)
@@ -44,6 +44,7 @@ def command_lines():
 class PackageTest(unittest.TestCase):
     def test_bounded_command_and_list(self):
         self.assertLess(sum(len(line)+4 for line in command_lines()), 7800)
+        self.assertLess(sum(len(line)+4 for line in command_lines("Catalogue.cmd")), 7800)
         self.assertIn(BASE, ' '.join(command_lines()))
         self.assertEqual((SOURCE/'records.csv').read_text().splitlines(),
                          ['ID,Date,Assembly,Pages', '1670,1997-03-03,11,22'])
@@ -62,7 +63,7 @@ class DownloadTest(unittest.TestCase):
         self.book = dict(id=1670, title='03 March, 1997', assemblyName='11th Punjab Legislative Assembly')
         self.pdf = blank_pdf(22)
 
-    def launch(self, ok=False, status=200, pages=22):
+    def launch(self, ok=False, status=200, pages=22, tool="Download.cmd"):
         calls = []
         book, report = json.dumps(self.book).encode(), self.pdf
 
@@ -86,12 +87,12 @@ class DownloadTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         # Keep the registered source unchanged. Redirect only the test client's
         # transport to a local fixture and never send requests to the Assembly.
-        src = (SOURCE/'Download.cmd').read_text('ascii')
+        src = (SOURCE/tool).read_text('ascii')
         self.assertEqual(src.count('$client.GetAsync($url)'), 1)
         src = src.replace('$client.GetAsync($url)', "$client.GetAsync($url.Replace('https://punjabassembly.gov.in','http://127.0.0.1:%s'))" % server.server_port)
         src = src.replace('Start-Sleep -Seconds 2;', '').replace('Start-Sleep -Seconds 3;', '')
         src = src.replace('$handler.AllowAutoRedirect', '$handler.UseProxy = $false; $handler.AllowAutoRedirect')
-        environment = dict(os.environ, PL_LIST=str(self.jobs), PL_ROOT=str(self.root))
+        environment = dict(os.environ, PL_LIST=str(self.jobs), PL_ROOT=str(self.root), PL_TOOL=str(SOURCE/"Download.cmd"))
         if WIN:
             cmd = self.tmp/'fixture.cmd'
             # Avoid any interaction with the real profile, Explorer or keyboard.
@@ -156,3 +157,30 @@ class DownloadTest(unittest.TestCase):
         self.jobs.write_text('ID,Date,Assembly,Pages\n1-99,1997-03-03,11,22\n')
         self.assertEqual(self.launch()[0], [])
         self.assertFalse(self.root.exists())
+
+    def catalogue(self, rows, ok=False, status=200):
+        self.jobs.write_text('ID,Date,Assembly,Pages\n'+rows)
+        return self.launch(ok, status, tool="Catalogue.cmd")[0]
+
+    def test_catalogue_to_downloader(self):
+        self.book.update(bookpages=','.join(str(i*3) for i in range(1,23)), bookDate='03-03-1997', year='1997')
+        self.assertEqual(self.catalogue('1670,1997-03-03,,\n', True), [BASE+'getbook/1670'])
+        self.assertFalse(list(self.root.rglob('*.pdf')))
+        self.jobs, = (self.root/'Lists').glob('*/records.csv')
+        with self.jobs.open(encoding='utf-8-sig') as f:
+            self.assertEqual(list(csv.DictReader(f)), [dict(ID='1670', Date='1997-03-03', Assembly='11', Pages='22')])
+        self.assertEqual((self.jobs.parent/'Download.cmd').read_bytes(), (SOURCE/'Download.cmd').read_bytes())
+        self.assertEqual(self.launch(True)[0], [BASE+'getbook/1670', BASE+'pdf/1670.pdf'])
+
+    def test_catalogue_rejects_untrusted_inputs_and_stops(self):
+        row = '1670,1997-03-03,11,22\n'
+        for pair in (row+row, row+'1-4,2002-04-04,,\n', row+'2,2008-02-31,,\n'):
+            self.assertEqual(self.catalogue(pair), [])
+        self.book.update(bookDate='03-03-1997', year=1997)
+        for ids in ('9,9', '1,2', ''):
+            self.book['bookpages'] = ids
+            self.assertEqual(self.catalogue(row), [BASE+'getbook/1670'])
+        for status in (302, 429, 503):
+            self.assertEqual(self.catalogue(row+'1,2005-03-03,,\n', status=status), [BASE+'getbook/1670'])
+        self.assertFalse(list(self.root.rglob('Download.cmd')))
+        self.assertFalse(list(self.root.rglob('records.csv')))
