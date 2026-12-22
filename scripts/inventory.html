@@ -29,7 +29,16 @@ small,#message{font-size:14px}#message{font-weight:600;padding:5px 0;color:#7444
 .scroll{overflow:auto;margin:12px 0 28px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
 th{font-size:13px;background:#e5eadd}td,th{border-bottom:1px solid #d4ddd1;padding:12px 14px}td{font-size:15px}
 footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
-#guide{font-size:14px}code{word-break:break-word}
+#guide,#help,#matchNote{font-size:14px}
+#selection{background:#e6eee6;border-left:4px solid #154b3e;margin:18px 0;padding:14px 18px}
+#selection strong{font-size:18px}
+#selection p{margin:3px 0}
+#selection .row{margin:10px 0 0;gap:8px}
+#selection button{font-size:14px}
+#count{margin:4px 0}
+td a+a{margin-left:14px}
+td:nth-child(4),td:nth-child(5),th:nth-child(4),th:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+code{word-break:break-word}
 @media(max-width:910px){#years{grid-template-columns:repeat(7,1fr)}}
 @media(max-width:550px){#years{grid-template-columns:repeat(5,1fr)}header a,.push{margin:0}header{font-size:21px}.row{gap:8px}details{padding:12px}td,th{padding:10px}button,select,input{font-size:14px}}
 </style>
@@ -38,11 +47,16 @@ footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
 <div class="eyebrow">PUNJAB VIDHAN SABHA &nbsp; / &nbsp; 2002 ONWARD</div>
 <h1>Document inventory</h1>
 <p>Choose a year to see the reports we have located. Add Assembly search results to prepare a download list on your device.</p>
+<section id="selection" hidden>
+<strong id="overview"></strong>
+<p id="matchNote">Matched pages contain a search hit. The full PDF can include other pages. Multiple documents can share a date.</p>
+<div class="row"><button id="recent">Search results from 2002</button><button id="allHits">All search results</button><button id="resetFilters">All sources</button></div>
+</section>
 <div id="years" aria-label="Filter by year"></div>
-<small>Counts show documents by register date. A dash means no document is listed here. A session report can cover several sittings.</small>
+<small>Counts show documents by date in the current selection. A dash means no matching document is listed here. A session report can cover several sittings.</small>
 <details id="add">
 <summary>Add Assembly results or saved records</summary>
-<p>Paste one or more <a href="https://punjabassembly.gov.in/vidhan-search/" target="_blank" rel="noopener">Assembly viewer</a> links, one per line, or the public search response in JSON. You can also select multiple source.json files, lookup lists or a downloader register. Keep headers, cookies and HAR files out.</p>
+<p>Paste one or more <a href="https://punjabassembly.gov.in/vidhan-search/" target="_blank" rel="noopener">Assembly viewer</a> links, one per line, or the public search response in JSON. A saved .txt copy works too. You can also select multiple source.json files, lookup lists or a downloader register. Keep headers, cookies and HAR files out.</p>
 <textarea id="text" rows="3" spellcheck="false" autocomplete="off" aria-label="Assembly links or public JSON" placeholder="https://punjabassembly.gov.in/vidhan-search/view?id=…"></textarea>
 <div class="row"><button class="primary" id="paste">Add to inventory</button><button id="sample">Try 3 March 1997</button><input id="files" aria-label="Import local files" type="file" multiple accept=".json,.csv,.txt"><button id="clear">Clear imports</button></div>
 <p id="guide">Files stay in this tab. Only links you open take you to another site. Refreshing clears your imports. Save the lookup list before you leave. The example uses the public viewer link for document 1670.</p>
@@ -51,11 +65,11 @@ footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
 <div class="row"><h2 id="heading">All documents</h2>
 <input type="search" autocomplete="off" spellcheck="false" id="find" class="push" aria-label="Filter documents" placeholder="Date, ID or edition">
 <select id="term" aria-label="Assembly"></select>
-<select id="type" aria-label="Document status"><option value="">All sources</option><option>NeVA</option><option>To check</option><option>On register</option><option>Conflict</option></select>
+<select id="type" aria-label="Document status"><option value="">All sources</option><option>Search results</option><option>NeVA</option><option>To check</option><option>On register</option><option>Conflict</option></select>
 </div>
-<div class="row"><p id="count"></p><button id="export" class="push">Export table</button><button class="primary" id="lookup" disabled>Save lookup.csv</button></div>
-<p id="help" hidden>Only visible rows marked “To check” enter lookup.csv. Drag it onto Catalogue.cmd in the <a href="https://github.com/chandangarg3/Punjab-legislative/archive/refs/heads/windows-downloader.zip" target="_blank" rel="noopener">Windows kit</a>. Review the resulting records.csv before downloading. A conflict blocks that ID until you clear imports and reload corrected data.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Documents"><table><thead><tr><th>Date</th><th>Assembly</th><th>Document</th><th>Pages</th><th>Status</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><p id="count"></p><button id="export" class="push">Export table</button><button class="primary" id="lookup" disabled>Save lookup.csv</button><button id="yearZip" class="primary" hidden>Yearly lists (ZIP)</button></div>
+<p id="help" hidden>Only visible “To check” rows are exported. For yearly lists, extract the ZIP first. Drag one lookup.csv onto Catalogue.cmd in the <a href="https://github.com/chandangarg3/Punjab-legislative/archive/refs/heads/windows-downloader.zip" target="_blank" rel="noopener">Windows kit</a>. Review the resulting records.csv before downloading. Start with one year. Conflicting IDs stay out of the list until you clear imports and reload corrected data.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Documents"><table><thead><tr><th>Date</th><th>Assembly</th><th>Document</th><th>PDF pages</th><th id="hitsHead" hidden>Matched pages</th><th>Status</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
 <footer>Independent research project · <a target="_blank" rel="noopener" href="https://www.pvs.neva.gov.in/">Punjab NeVA</a> · <a target="_blank" rel="noopener" href="https://punjabassembly.gov.in/vidhan-search/">Assembly catalogue</a>
 <p>NeVA links and imported catalogue IDs use different identifiers. Check for overlapping editions before counting sittings. A register entry only records a prior download. Search matches can omit documents. Unknown Assembly and page counts are left blank until the catalogue check.</p></footer>
 </main>
@@ -63,57 +77,91 @@ footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
 __PARSER__
 const $=id=>document.getElementById(id);
 const library=__LIBRARY__;
-let imports=new Map(),year='',visible=[];
+let imports=new Map(),year='',visible=[],since=false;
 const status=r=>r.url?'NeVA':r.conflict?'Conflict':r.saved?'On register':'To check';
 const link=r=>r.url||'https://punjabassembly.gov.in/DigitizationApllication/api/VSSearch/getbook/'+r.id;
+const report=r=>r.url||'https://punjabassembly.gov.in/DigitizationApllication/api/VSSearch/pdf/'+r.id+'.pdf';
 function save(name,value){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(['\ufeff',value],{type:'text/csv;charset=utf-8'}));
+  a.href=URL.createObjectURL(value instanceof Blob?value:new Blob(['\ufeff',value],{type:'text/csv;charset=utf-8'}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function render(){
   const data=[...library,...imports.values()];
-  const years=new Set(Array.from({length:25},(_,i)=>String(2002+i)));
-  const counts=new Map();
-  for(const r of data){const y=r.date.slice(0,4);years.add(y);counts.set(y,(counts.get(y)||0)+1);}
-  $('years').replaceChildren();
-  for(const y of ['',...Array.from(years).sort()]){
-    const b=document.createElement('button'),n=document.createElement('span');
-    b.textContent=y||'All';n.textContent=y?(counts.get(y)||'–'):data.length;
-    b.append(n);if(y&&!counts.has(y))b.className='missing';
-    b.setAttribute('aria-pressed',year===y);
-    b.onclick=()=>{year=y;render();[...$('years').children].find(x=>x.getAttribute('aria-pressed')==='true').focus({preventScroll:true});};
-    $('years').append(b);
-  }
+  const hits=data.filter(r=>r.hitIds);
+  const summary=hits.filter(r=>r.date>='2002-01-01');
+  $('selection').hidden=!hits.length;
+  $('overview').textContent=hits.length+' search results · '+new Set(hits.map(r=>r.date)).size+' distinct dates';
+  $('recent').textContent='From 2002 ('+summary.length+')';
+  $('recent').disabled=!summary.length;
   const term=$('term').value;
   const terms=[...new Set(data.map(r=>r.assembly).filter(Boolean))].sort((a,b)=>a-b);
   $('term').replaceChildren(new Option('All assemblies',''),...terms.map(t=>new Option('Assembly '+t,t)));
   if(terms.includes(term))$('term').value=term;
   const q=$('find').value.trim().toLowerCase(),type=$('type').value;
-  visible=data.filter(r=>r.date.startsWith(year)&&(!type||status(r)===type)&&(!$('term').value||r.assembly===$('term').value)&&
-    [r.date,r.id,r.label,r.assembly].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
-  $('heading').textContent=year||'All documents';
+  $('recent').setAttribute('aria-pressed',since);
+  $('allHits').setAttribute('aria-pressed',type==='Search results'&&!since);
+  const eligible=data.filter(r=>(!since||r.date>='2002-01-01')&&
+    (type==='Search results'?r.hitIds:!type||status(r)===type)&&(!$('term').value||r.assembly===$('term').value)&&
+    [r.date,r.id,r.label,r.assembly].join(' ').toLowerCase().includes(q));
+  const years=new Set(Array.from({length:25},(_,i)=>String(2002+i)));
+  for(const r of data)if(!since||r.date>='2002-01-01')years.add(r.date.slice(0,4));
+  const counts=new Map();
+  for(const r of eligible){const y=r.date.slice(0,4);counts.set(y,(counts.get(y)||0)+1);}
+  $('years').replaceChildren();
+  for(const y of ['',...Array.from(years).sort()]){
+    const b=document.createElement('button'),n=document.createElement('span');
+    b.textContent=y||'All';n.textContent=y?(counts.get(y)||'–'):eligible.length;
+    b.append(n);if(y&&!counts.has(y))b.className='missing';
+    b.setAttribute('aria-pressed',year===y);
+    b.onclick=()=>{year=y;render();[...$('years').children].find(x=>x.getAttribute('aria-pressed')==='true').focus({preventScroll:true});};
+    $('years').append(b);
+  }
+  visible=eligible.filter(r=>r.date.startsWith(year)).sort((a,b)=>b.date.localeCompare(a.date)||Number(a.id)-Number(b.id));
+  $('heading').textContent=year||(since?'2002 onward':type||'All documents');
+  const matched=visible.reduce((total,r)=>total+(r.hitIds?.length||0),0);
+  $('hitsHead').hidden=!matched;
   const ready=visible.filter(r=>status(r)==='To check').length;
-  $('count').textContent=visible.length+' shown · '+ready+' to check';
+  $('count').textContent=[visible.length+' shown',new Set(visible.map(r=>r.date)).size+' dates',
+    matched?matched.toLocaleString('en-IN')+' matched pages':'',imports.size?ready+' to check':''].filter(Boolean).join(' · ');
   $('lookup').disabled=!ready;$('export').disabled=!visible.length;
   $('help').hidden=!imports.size;
+  $('yearZip').hidden=new Set(visible.filter(r=>status(r)==='To check').map(r=>r.date.slice(0,4))).size<2;
   const table=$('rows');table.replaceChildren();
   for(const r of visible){
     const tr=table.insertRow();
-    for(const v of [r.date,r.assembly||'–',r.label||'ID '+r.id,r.pages||'–',status(r)])tr.insertCell().textContent=v;
-    const a=document.createElement('a');a.textContent=r.url?'Report':'Catalogue';a.href=link(r);a.target='_blank';a.rel='noopener';
-    tr.insertCell().append(a);
+    const values=[r.date,r.assembly||'–',r.label||'ID '+r.id,r.pages||'–'];
+    if(matched)values.push(r.hitIds?.length||'–');
+    for(const v of [...values,status(r)])tr.insertCell().textContent=v;
+    const cell=tr.insertCell();
+    for(const [title,href] of r.url?[['Report',r.url]]:[['PDF',report(r)],['Catalogue',link(r)]]){
+      const a=document.createElement('a');a.textContent=title;a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+      cell.append(a);
+    }
   }
-  if(!visible.length){const c=table.insertRow().insertCell();c.colSpan=6;c.textContent='No entries in this selection.';}
+  if(!visible.length){const c=table.insertRow().insertCell();c.colSpan=matched?7:6;c.textContent='No entries in this selection.';}
 }
+function selectGroup(type='',recent=false){
+  since=recent;year='';$('term').value=$('find').value='';
+  $('type').value=type;
+  render();
+}
+$('recent').onclick=()=>selectGroup('Search results',true);
+$('allHits').onclick=()=>selectGroup('Search results');
+$('resetFilters').onclick=()=>selectGroup();
 function load(values){
   try{
     const rows=values.flatMap(parse),size=imports.size;
     imports=merge(imports,rows);
     const bad=[...imports.values()].filter(r=>r.conflict).length;
     $('message').textContent=(imports.size-size)+' new IDs · '+(rows.length-imports.size+size)+' repeated · '+bad+' conflicting IDs';
-    year='';$('term').value=$('type').value=$('find').value=$('text').value='';
-    render();
+    $('text').value='';
+    const isSearch=rows.some(r=>r.hitIds);
+    selectGroup(isSearch?'Search results':'');
+    if(isSearch){
+      $('add').open=false;
+      $('selection').scrollIntoView({block:'start'});
+    }
   }catch(e){$('message').textContent=e.message+' No entries added.';}
 }
 $('paste').onclick=()=>load([$('text').value]);
@@ -124,11 +172,13 @@ $('files').onchange=async e=>{
   try{if(files.length)load(await Promise.all(files.map(f=>f.text())));}
   catch{$('message').textContent='Could not read the selected files.';}
 };
-$('clear').onclick=()=>{imports.clear();year='';for(const id of ['term','find','type','text'])$(id).value='';$('message').textContent='Imports cleared.';render();};
+$('clear').onclick=()=>{imports.clear();year='';since=false;for(const id of ['term','find','type','text'])$(id).value='';$('message').textContent='Imports cleared.';render();};
 $('lookup').onclick=()=>save('lookup.csv',csv(visible));
-$('export').onclick=()=>save('inventory.csv',['Date,Assembly,Document,Pages,Status,Source,SHA256',
-  ...visible.map(r=>[r.date,r.assembly,r.label||r.id,r.pages,status(r),link(r),r.sha256||''].join(',')),''].join('\r\n'));
-$('find').oninput=$('type').onchange=$('term').onchange=render;
+$('yearZip').onclick=()=>save('assembly-lists.zip',zipLists(visible));
+$('export').onclick=()=>save('inventory.csv',['Date,Assembly,Document,Pages,MatchedPages,Status,Source,SHA256,PDF',
+  ...visible.map(r=>[r.date,r.assembly,r.label||r.id,r.pages,r.hitIds?.length||'',status(r),link(r),r.sha256||'',report(r)].join(',')),''].join('\r\n'));
+$('find').oninput=$('term').onchange=render;
+$('type').onchange=()=>{since=false;render();};
 render();
 </script>
 </html>

@@ -20,7 +20,9 @@ The [document inventory](https://chandangarg3.github.io/Punjab-legislative/inven
 
 Add dated Assembly viewer links, local catalogue responses or compatible public result JSON. Importing the downloader register excludes previously saved IDs. The lookup list contains only the visible, unregistered Assembly IDs with no conflicts. Catalogue.cmd checks each selected ID against the public catalogue and prepares a separate download folder. Review the resulting list before starting any PDF downloads.
 
-The parser recognizes dated book objects with an ID and catalogue fields. The actual search response format and pagination still need a live sample. Search matches can omit records. Compare unique IDs and individual editions with independent sitting evidence. No tool guesses consecutive IDs.
+The parser accepts an array of Assembly search results with nested book objects. It checks each date against the title, retains separate IDs for the same date and counts distinct matching pages across imported searches. Only full catalogue page lists and supplied download records provide PDF lengths. The inventory keeps the search results separate from NeVA sources, whose identifiers differ.
+
+Choose **From 2002** for the historical search results, then **Yearly lists (ZIP)** to save a lookup.csv per represented year. Importing other search responses can reveal more records. Check pagination and compare unique IDs and editions against independent sitting evidence. A missing year can reflect the search terms. No tool guesses consecutive IDs.
 
 ## Save an Assembly report on Windows
 
