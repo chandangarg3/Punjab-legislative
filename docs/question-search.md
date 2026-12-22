@@ -21,6 +21,14 @@ The reader also accepts downloaded copies of listed reports through **How search
 
 The reader does not publish question text, answer text, translations or a verified dataset. The [editorial policy](editorial-policy.md) continues to apply. Source conditions are recorded in the [source register notes](sources.md).
 
+## Search older reports saved on your device
+
+Use the [folder reader](https://chandangarg3.github.io/Punjab-legislative/reader.html) to search PDFs outside the NeVA selection. It reads only files you choose. The site serves a PDF worker module. Page text and filenames stay in your tab. If your browser offers to share a folder, choose only the relevant report folder. You can also select individual PDFs.
+
+With the Windows downloader, keep each numbered PDF beside its receipt.csv and source.json. Select a folder to include these companions. The reader checks size, fingerprint, page count, date, document and Assembly identifiers. It preserves the order of page IDs from the catalogue. A successful check establishes agreement between the files. It cannot establish the authenticity of the original. A partial pair or a mismatch is skipped. Standalone PDFs can be searched without catalogue attribution.
+
+Filter by year, possible question headings or pages with little text. Search for a word, a number, an ISO date or a catalogue page ID. Open a page in its local PDF or export a page list for review. The export includes filenames, fingerprints and any matched catalogue fields. A heading is only a lead. Image-only pages require OCR before they can be searched. These results do not change the published archive.
+
 ## Maintenance
 
 The public assets include the two unmodified browser modules and license from [Mozilla PDF.js](https://github.com/mozilla/pdf.js), package pdfjs-dist 6.5.438 under Apache 2.0. The package digest is pinned in scripts/local_batch.py. Use its components function to verify and extract the modules, then compare against tests/test_finder.py. The helper and worker must be the same version.

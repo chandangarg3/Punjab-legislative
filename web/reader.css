@@ -24,3 +24,7 @@ article p{font-size:14px;margin-top:6px}
 small{display:block;font-size:12px;margin-top:15px;overflow-wrap:anywhere}
 footer{margin:34px 0;padding-top:20px}
 @media(max-width:760px){.top{flex-wrap:wrap}.tools{flex-wrap:wrap}.tools label{flex-basis:100%;border-bottom:1px solid var(--rule)}select{padding-left:0;border:0;flex:1}#start,article{padding:18px}#back{order:3;font-size:14px}main{padding-top:24px}.brand img{width:26px}.top{gap:9px}#start h2{font-size:24px}#count{font-size:25px}}
+#receiptHelp{max-width:100ch;font-size:14px;color:var(--muted);margin:15px 0 0}
+#fileCount{font-size:clamp(22px,3vw,30px)}
+#language{white-space:nowrap}
+@media(max-width:520px){.tools>select{font-size:13px}#year{max-width:105px}}

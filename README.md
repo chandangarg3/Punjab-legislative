@@ -26,6 +26,8 @@ The parser accepts an array of Assembly search results with nested book objects.
 
 Choose **From 2002** for the historical search results, then **Yearly lists (ZIP)** to save a lookup.csv per represented year. Importing other search responses can reveal more records. Check pagination and compare unique IDs and editions against independent sitting evidence. A missing year can reflect the search terms. No tool guesses consecutive IDs.
 
+Search a [folder of saved Assembly PDFs](https://chandangarg3.github.io/Punjab-legislative/reader.html) on your own device. The folder reader checks companion receipts and catalogue IDs before attaching dates. It can also search individual PDFs without assigning sitting dates.
+
 ## Save an Assembly report on Windows
 
 [Instructions for the Windows downloader](windows/README.txt). Extract the project ZIP and open the windows folder. Run Download.cmd and review the list before confirming. The sample list selects only document 1670. The files stay in the user's local archive, separate from the website and its publication datasets.

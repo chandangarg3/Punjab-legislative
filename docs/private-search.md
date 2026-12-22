@@ -35,7 +35,9 @@ Download /review/question-index.csv for the full private index, including draft 
 
 ## Search PDFs on your own device
 
-The optional folder reader uses a pinned Mozilla PDF.js package. With npm installed, fetch the archive once. The helper verifies the SHA-512 digest before serving the two required modules and licence locally.
+The [folder reader](question-search.md#search-older-reports-saved-on-your-device) is available directly on the project site and at /web/reader.html on localhost. It accepts PDF files and Windows downloader folders. No setup is needed for those routes.
+
+To also expose the tool inside the owner preview at /review/local/, use the pinned Mozilla PDF.js package. With npm installed, fetch the archive once. The helper verifies the SHA-512 digest before serving the two required modules and licence locally.
 
 ```sh
 mkdir -p private

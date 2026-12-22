@@ -134,6 +134,6 @@ class WorkbenchTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node unavailable")
     def test_browser_scripts(self):
-        for name in ("scripts/research.js", "scripts/batch.mjs", "web/records.js", "web/archive.js"):
+        for name in ("scripts/research.js", "web/reader.mjs", "web/records.js", "web/archive.js"):
             with self.subTest(name=name):
                 subprocess.run(["node", "--check", str(preview.ROOT / name)], check=True)

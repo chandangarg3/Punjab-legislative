@@ -102,3 +102,6 @@
   .f-entry {padding:14px}
 }
 .f-links button {font-size:13px;color:var(--muted);margin-left:auto}
+.f-footer>a {padding:7px 0;display:inline-block;font-size:14px;font-weight:600}
+.f-footer>button,.f-footer>a {flex-shrink:0}
+@media(max-width:940px){.f-footer{flex-wrap:wrap}.f-footer>details{flex-basis:100%}.f-footer>a{margin-right:16px}}

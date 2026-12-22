@@ -25,8 +25,12 @@ def local_routes(root=ROOT):
     if not path.is_file():
         return {}
     assets = components(path.read_bytes())
-    for src, route in (("batch.html", "index.html"), ("batch.mjs", "batch.mjs"), ("batch.css", "batch.css")):
-        assets[route] = (root / "scripts" / src).read_bytes()
+    for src in ("reader.html", "reader.mjs", "reader.css"):
+        data = (root / "web" / src).read_bytes().replace(b"pdfjs/", b"")
+        for name in (b"index.html", b"questions.html", b"mark.svg", b"library.css"):
+            data = data.replace(name, b"/web/" + name)
+        assets["index.html" if src == "reader.html" else src] = data
+    assets["receipts.mjs"] = (root / "web" / "receipts.mjs").read_bytes()
     return {"/review/local/" + name: content for name, content in assets.items()}
 
 

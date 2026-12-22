@@ -110,7 +110,9 @@ const finder=(()=>{
     browse.id='find-browse';
     browse.setAttribute('aria-controls','sections');
     const footer=el('div','f-footer');
-    footer.append(help,browse);
+    const personalLink=el('a','',say('Search an Assembly folder','ਵਿਧਾਨ ਸਭਾ ਦਾ ਫੋਲਡਰ ਖੋਜੋ'));
+    personalLink.href='reader.html'+(pa?'?lang=pa':'');
+    footer.append(help,personalLink,browse);
     root.append(panel,part('div','matches'),footer);
     browseLabel();
     update();
