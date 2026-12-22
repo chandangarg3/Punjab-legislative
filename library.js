@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const labels = {
   skip: ['Skip to records','ਰਿਕਾਰਡ ਵੇਖੋ'],
   library: ['Source library','ਸਰੋਤ'],
+  findQuestions: ['Search questions & replies','ਸਵਾਲ ਅਤੇ ਜਵਾਬ ਖੋਜੋ'],
   questions: ['Questions','ਸਵਾਲ'],
   statistics: ['Sitting statistics','ਬੈਠਕ ਦੇ ਅੰਕੜੇ'],
   method: ['Methodology','ਖੋਜ ਵਿਧੀ'],
@@ -299,7 +300,7 @@ function reset() {
   savedOnly = false;
 }
 function commonLabels() {
-  for (const a of document.querySelectorAll('header a[href*=".html"], .history-link, #relations a')) {
+  for (const a of document.querySelectorAll('header a[href*=".html"], .history-link, .question-link, #relations a')) {
     const url = new URL(a.href);
     if (pa) url.searchParams.set('lang','pa');
     else url.searchParams.delete('lang');

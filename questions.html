@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="library.css">
   <script src="library.js" defer></script>
   <script src="gate.js" defer></script>
+  <link rel="stylesheet" href="finder.css">
+  <script src="finder.js" defer></script>
   <script src="records.js" defer></script>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
 </head>
@@ -29,6 +31,8 @@
     <div class="kicker" data-t="assembly"></div>
     <h1 id="pageTitle"></h1>
     <p id="intro"></p>
+    <section id="finder" hidden></section>
+    <div id="sections">
     <div id="mode" hidden></div>
     <div class="tools" role="search">
       <label class="search"><span data-icon="search"></span><input type="search" id="q" autocomplete="off"></label>
@@ -45,6 +49,7 @@
     <div id="results"></div>
     <section id="insights" class="note" hidden></section>
     <p class="hint" id="limitations"></p>
+    </div>
   </main>
   <footer><div class="wrap"><span data-t="independent"></span><a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener" data-t="neva"></a></div></footer>
 </body>

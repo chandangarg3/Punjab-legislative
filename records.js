@@ -75,6 +75,12 @@ function heading() {
           'ਜਵਾਬ ਦਾ ਲਿੰਕ ਨਾ ਹੋਣ ਦਾ ਮਤਲਬ ਇਹ ਨਹੀਂ ਕਿ ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ ਗਿਆ। ਹੋਰ ਮਿਤੀ ਉੱਤੇ ਉਹੀ ਨੰਬਰ ਉਸੇ ਸਵਾਲ ਨਾਲ ਜੁੜਿਆ ਹੋ ਸਕਦਾ ਹੈ।')
     : say('Selected sittings only. A dash is retained as printed. An omitted figure is unknown. Counts cannot establish representative effectiveness.',
           'ਸਿਰਫ਼ ਚੋਣਵੀਆਂ ਬੈਠਕਾਂ। ਡੈਸ਼ ਜਿਵੇਂ ਛਪਿਆ ਹੈ ਉਵੇਂ ਰੱਖਿਆ ਹੈ। ਜੋ ਗਿਣਤੀ ਨਹੀਂ ਦਿੱਤੀ ਗਈ ਉਹ ਅਣਜਾਣ ਹੈ। ਇਨ੍ਹਾਂ ਤੋਂ ਮੈਂਬਰ ਦੀ ਕਾਰਗੁਜ਼ਾਰੀ ਨਹੀਂ ਪਤਾ ਲੱਗਦੀ।');
+  if(questions&&!personal&&!error&&view==='sources'&&typeof finder!=='undefined'){
+    $('mode').hidden=true;
+    $('intro').textContent=say('Search inside selected Question Hour reports. Open the original page to check the wording.',
+      'ਪ੍ਰਸ਼ਨ ਕਾਲ ਦੀਆਂ ਚੋਣਵੀਆਂ ਰਿਪੋਰਟਾਂ ਵਿੱਚ ਖੋਜੋ। ਸਹੀ ਸ਼ਬਦਾਂ ਲਈ ਮੂਲ ਪੰਨਾ ਖੋਲ੍ਹੋ।');
+    finder.mount(docs.filter(d=>d.sections.starred));
+  }
 }
 function docLink(box, d, n, name) {
   const a = link(d.url+'#page='+n);
@@ -284,5 +290,5 @@ async function initRecords() {
 $('language').onclick = () => { pa = 1-pa; heading(); display(); };
 $('category').onchange = $('q').oninput = $('year').onchange = $('type').onchange = display;
 for (const key of extraFilters) $(key).onchange = display;
-$('reset').onclick = () => { for(const sel of document.querySelectorAll('.records select')) sel.value=''; for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
+$('reset').onclick = () => { for(const sel of document.querySelectorAll('.records select:not(#finder select)')) sel.value=''; for (const key of extraFilters) $(key).value=''; $('category').value = $('year').value = $('q').value = $('type').value = ''; display(); };
 initRecords();

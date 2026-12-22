@@ -254,3 +254,5 @@ html[lang=pa] h1 {font-size:clamp(36px,4.5vw,62px)}
   #relations select {width:100%}
   #relations a {display:none}
 }
+.question-link {display:inline-flex;align-items:center;text-decoration:none;font-weight:600;margin-top:18px}
+@media(max-width:720px){.intro .question-link{margin-top:12px;padding:10px 12px}}
