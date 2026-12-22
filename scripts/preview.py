@@ -20,7 +20,9 @@ else:
 
 PUBLIC = {"web/" + name for name in ("index.html", "assembly.svg", "mark.svg", "library.js", "library.css",
                                      "gate.js", "records.js", "archive.html", "archive.css", "archive.js",
-                                     "questions.html", "sittings.html")}
+                                     "questions.html", "sittings.html", "finder.js", "finder.css",
+                                     "question-index.mjs", "pdfjs/LICENSE", "pdfjs/pdf.min.mjs",
+                                     "pdfjs/pdf.worker.min.mjs")}
 PUBLIC.update(("data/questions.json", "data/sittings.json", "data/sources.json"))
 
 
