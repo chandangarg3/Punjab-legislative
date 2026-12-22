@@ -1,3 +1,5 @@
+import {address} from './portfolios.mjs';
+export {portfolios} from './portfolios.mjs';
 // This module contains extraction rules, not records. Run only on a matching
 // edition in the reader's tab. All page numbers below are one-based PDF pages.
 const stop=/^(?:MATTERS RAISED DURING ZERO HOUR|FELICITATING ALL WOMEN|ANNOUNCEMENT BY THE SECRETARY)/;
@@ -213,7 +215,7 @@ export function prepare(r){
   for(const [i,{forms}] of vocabulary.entries()){
     if(question.some(l=>forms.some(v=>contains(l,v))))tags.push(i);
   }
-  return {...r,question,answer,tags,asker:compact(r.asker),nameWords:normalize(r.asker).split(' ')};
+  return {...r,question,answer,tags,department:address(r.question),memberHeading:r.asker,asker:compact(r.asker),nameWords:normalize(r.asker).split(' ')};
 }
 export function queryWords(q){
   let query=normalize(q);

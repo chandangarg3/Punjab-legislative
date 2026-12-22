@@ -3,7 +3,8 @@
 const finder=(()=>{
   const indexed=new Map(), errors=new Map(), pageSize=12;
   let sources=[], parser, running, page=1, mounted=false, fileError=false;
-  const state={find:'',scope:'',date:'',kind:'',tag:'',order:'',show:''};
+  let requestNames=false,roster=null,matching=false,matchFailed=false,nameTools=null,matchRequest=null;
+  const state={dept:'',seat:'',find:'',scope:'',date:'',kind:'',tag:'',order:'',show:''};
   const el=element, f=id=>$('find-'+id);
   function part(tag,id,cls=''){
     const node=el(tag,cls);
@@ -33,6 +34,9 @@ const finder=(()=>{
     if(!mounted){
       const params=new URLSearchParams(location.hash.slice(1));
       state.find=(params.get('find')||'').slice(0,120);
+      if(/^[1-9]\d{0,2}$/.test(params.get('seat'))&&Number(params.get('seat'))<=117)state.seat=params.get('seat');
+      if(/^[a-z]{2,18}$/.test(params.get('dept')))state.dept=params.get('dept');
+      requestNames=params.get('names')==='1';
       const preset=new URLSearchParams(location.search);
       const date=params.get('date')||preset.get('date')||preset.get('q');
       if(date&&[4,10].includes(date.length)&&list.some(d=>d.sitting_date.startsWith(date)))state.date=date;
@@ -69,7 +73,7 @@ const finder=(()=>{
     for(const [en,punjabi] of [['Roads','ਸੜਕਾਂ'],['Water','ਪਾਣੀ'],['Buses','ਬੱਸਾਂ'],['Schools','ਸਕੂਲ'],['Amritsar','ਅੰਮ੍ਰਿਤਸਰ']]){
       hints.append(button(say(en,punjabi),()=>{
         state.find=box.value=say(en,punjabi);
-        state.scope=state.tag=state.show=state.kind='';
+        state.scope=state.tag=state.show=state.kind=state.dept=state.seat='';
         page=1;
         update();
         box.focus();
@@ -77,6 +81,7 @@ const finder=(()=>{
     }
     hints.append(button(say('Clear filters','ਫ਼ਿਲਟਰ ਹਟਾਓ'),()=>{
       for(const k in state)state[k]='';
+      requestNames=false;
       page=1;
       mount(sources);
       f('term').focus();
@@ -87,7 +92,7 @@ const finder=(()=>{
     stop.id='find-stop';
     const status=el('div','f-message');
     status.append(message,stop);
-    panel.append(top,hints,part('div','filters','f-filters'),status,part('div','errors'));
+    panel.append(top,hints,part('div','filters','f-filters'),part('div','directory','f-directory'),status,part('div','errors'));
     const help=el('details','f-help');
     const summary=el('summary', '',say('How search works · Use a downloaded PDF','ਖੋਜ ਵਿਧੀ · ਡਾਊਨਲੋਡ ਕੀਤੀ PDF ਵਰਤੋ'));
     summary.append(icon('down'));
@@ -137,10 +142,60 @@ const finder=(()=>{
       signal.removeEventListener('abort',cancel);
     }
   }
+  function attachPeople(rows){
+    if(!roster)return;
+    for(const r of rows)if(!('similar' in r)){
+      r.similar=r.doc.assembly===16&&!r.ref?nameTools.findName(r.memberHeading,roster):null;
+    }
+  }
+  async function loadNames(){
+    if(matching)return matchRequest;
+    if(roster)return;
+    matching=true;matchFailed=false;
+    update();
+    matchRequest=(async()=>{
+      try{
+        const elections=await import('./elections.mjs');
+        nameTools=await import('./name-search.mjs');
+        roster=nameTools.rosterIndex(await elections.loadReturns(AbortSignal.timeout(30000)));
+        for(const data of indexed.values())attachPeople(data);
+      }catch{roster=null;matchFailed=true;}
+      finally{matching=false;update();}
+    })();
+    return matchRequest;
+  }
+  function displayDirectory(){
+    const bar=f('directory');
+    bar.replaceChildren();
+    const source=el('a','',say('TCPD data & terms','TCPD ਅੰਕੜੇ ਅਤੇ ਸ਼ਰਤਾਂ'));
+    source.href='members.html'+(pa?'?lang=pa':'')+'#citation';
+    source.target='_blank';source.rel='noopener noreferrer';
+    if(!roster){
+      const load=button(matching?say('Reading election file…','ਚੋਣ ਫ਼ਾਈਲ ਪੜ੍ਹ ਰਹੇ ਹਾਂ…'):
+        say('Match 2022 names · 0.4 MB','2022 ਦੇ ਨਾਮ ਮਿਲਾਓ · 0.4 MB'),loadNames);
+      load.id='find-names';load.disabled=matching;
+      bar.append(load);
+      if(state.seat||requestNames){
+        const seat=state.seat?say('Seat ','ਸੀਟ ')+state.seat+' · ':'';
+        bar.append(el('span','',seat+say('Search also loads the election file.','ਖੋਜ ਨਾਲ ਚੋਣ ਫ਼ਾਈਲ ਵੀ ਖੁੱਲ੍ਹੇਗੀ।')));
+      }
+      if(matchFailed)bar.append(el('span','',say('Election file unavailable. Retry or clear filters.','ਚੋਣ ਫ਼ਾਈਲ ਉਪਲਬਧ ਨਹੀਂ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਫ਼ਿਲਟਰ ਹਟਾਓ।')));
+    }else{
+      const opts=roster.map(r=>[String(r.seat),r.name+' · '+r.place]).sort((a,b)=>a[1].localeCompare(b[1]));
+      bar.append(select('seat',say('Possible name match · 2022 election','ਸੰਭਾਵੀ ਨਾਮ ਮੇਲ · 2022 ਚੋਣ'),[
+        ['',say('All names','ਸਾਰੇ ਨਾਮ')],...opts]));
+      bar.append(el('span','',say('Similar spellings only. Verify who asked in the PDF. Later seat changes can affect matches.',
+        'ਸਿਰਫ਼ ਮਿਲਦੇ ਹਿੱਜੇ। ਸਵਾਲ ਪੁੱਛਣ ਵਾਲੇ ਦਾ ਨਾਮ PDF ਵਿੱਚ ਜਾਂਚੋ। ਬਾਅਦ ਵਿੱਚ ਮੈਂਬਰ ਬਦਲੇ ਹੋ ਸਕਦੇ ਹਨ।')));
+    }
+    bar.append(source);
+  }
   async function run(files){
     if(running)return;
     const queue=files||remaining();
-    if(!queue.length){f('matches').scrollIntoView();return;}
+    if(!queue.length){
+      if((state.seat||requestNames)&&!roster)await loadNames();
+      f('matches').scrollIntoView();return;
+    }
     running=new AbortController();
     const {signal}=running;
     fileError=false;
@@ -148,6 +203,7 @@ const finder=(()=>{
     update();
     try{
       parser ||= await import('./question-index.mjs');
+      if((state.seat||requestNames)&&!roster&&!files)await loadNames();
       for(const item of queue){
         if(signal.aborted)break;
         let doc;
@@ -166,6 +222,7 @@ const finder=(()=>{
           }
           const rows=await parser.readEdition(doc,bytes,signal);
           if(signal.aborted)break;
+          attachPeople(rows);
           indexed.set(doc.id,rows);
           errors.delete(doc.id);
         }catch(e){
@@ -193,7 +250,7 @@ const finder=(()=>{
     f('go').textContent=busy?say('Reading…','ਪੜ੍ਹ ਰਹੇ ਹਾਂ…'):!left.length?say('View results','ਨਤੀਜੇ ਵੇਖੋ'):
       failures.length===left.length?say('Retry','ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ'):
       (say('Search ','ਖੋਜੋ · ')+left.length+say(left.length===1?' report':' reports',' ਰਿਪੋਰਟਾਂ'));
-    f('term').placeholder=state.scope==='member'?say('Member name in Gurmukhi','ਮੈਂਬਰ ਦਾ ਨਾਮ ਗੁਰਮੁਖੀ ਵਿੱਚ'):
+    f('term').placeholder=state.scope==='member'?(roster?say('Member name','ਮੈਂਬਰ ਦਾ ਨਾਮ'):say('Member name in Gurmukhi','ਮੈਂਬਰ ਦਾ ਨਾਮ ਗੁਰਮੁਖੀ ਵਿੱਚ')):
       state.scope==='number'?say('Exact question number','ਸਵਾਲ ਦਾ ਪੂਰਾ ਨੰਬਰ'):
       say('Keyword, place or question number','ਸ਼ਬਦ, ਥਾਂ ਜਾਂ ਸਵਾਲ ਨੰਬਰ');
     f('term').setAttribute('aria-label',f('term').placeholder);
@@ -232,6 +289,15 @@ const finder=(()=>{
     if(rows.length)filters.append(
       select('tag',say('Question keywords','ਸਵਾਲ ਦੇ ਸ਼ਬਦ'),[['',say('All keywords','ਸਾਰੇ ਸ਼ਬਦ')],...tagOptions]),
       select('order',say('Order','ਕ੍ਰਮ'),[['',say('Newest first','ਨਵੀਆਂ ਪਹਿਲਾਂ')],['oldest',say('Oldest first','ਪੁਰਾਣੀਆਂ ਪਹਿਲਾਂ')],['number',say('Question no.','ਸਵਾਲ ਨੰਬਰ')]]));
+    if(parser&&state.dept&&state.dept!=='unknown'&&!Object.hasOwn(parser.portfolios,state.dept))state.dept='';
+    if(parser&&(rows.length||state.dept)){
+      const depts=Object.entries(parser.portfolios).map(([id,labels])=>[id,labels[pa]])
+        .sort((a,b)=>a[1].localeCompare(b[1]));
+      filters.append(select('dept',say('Portfolio addressed','ਸੰਬੋਧਿਤ ਵਿਭਾਗ'),[['',say('All portfolios','ਸਾਰੇ ਵਿਭਾਗ')],...depts,['unknown',say('Unclassified','ਅਣਪਛਾਤੇ')]]));
+    }else if(state.dept){
+      filters.append(el('span','f-choice',say('Portfolio filter · ','ਵਿਭਾਗ ਫ਼ਿਲਟਰ · ')+state.dept));
+    }
+    displayDirectory();
     results();
   }
   function results(){
@@ -261,12 +327,21 @@ const finder=(()=>{
       }
       return;
     }
+    if((state.seat||requestNames)&&!roster){
+      holder.append(el('p','empty',matching?say('Checking name spellings…','ਨਾਮ ਦੇ ਹਿੱਜੇ ਜਾਂਚ ਰਹੇ ਹਾਂ…'):
+        say('Load the election file or clear the seat filter.','ਚੋਣ ਫ਼ਾਈਲ ਖੋਲ੍ਹੋ ਜਾਂ ਸੀਟ ਫ਼ਿਲਟਰ ਹਟਾਓ।')));
+      return;
+    }
     const words=parser.queryWords(state.find);
     const matches=[];
     for(const r of rows){
       if(state.kind&&r.type!==state.kind||state.tag!==''&&!r.tags.includes(Number(state.tag)))continue;
       if(state.show==='reply'&&!r.replyPage||state.show==='reference'&&!r.ref||state.show==='annex'&&!r.annex)continue;
-      const hit=parser.match(r,words,state.scope);
+      if(state.dept&&state.dept!==(r.department||'unknown')||state.seat&&r.similar?.seat!==+state.seat)continue;
+      const memberWords=r.similar&&(!state.scope||state.scope==='member')?
+        (r.similar.name+(state.scope==='member'?' '+r.similar.place:'')).toLowerCase():'';
+      const requested=memberWords?words.filter(([word])=>!/^[a-z]+$/.test(word)||!memberWords.includes(word)):words;
+      const hit=parser.match(r,requested,state.scope);
       if(hit)matches.push({r,hit});
     }
     if(state.order==='number')matches.sort((a,b)=>Number(a.r.number)-Number(b.r.number));
@@ -276,7 +351,9 @@ const finder=(()=>{
     const share=button(say('Copy search','ਖੋਜ ਲਿੰਕ ਕਾਪੀ ਕਰੋ'),async()=>{
       const url=new URL(location.pathname,location.origin);
       if(pa)url.searchParams.set('lang','pa');
-      url.hash=new URLSearchParams(Object.entries(state).filter(([,v])=>v)).toString();
+      const params=new URLSearchParams(Object.entries(state).filter(([,v])=>v));
+      if(roster&&!state.seat)params.set('names','1');
+      url.hash=params.toString();
       try{
         await navigator.clipboard.writeText(url.href);
         share.textContent=say('Link copied','ਲਿੰਕ ਕਾਪੀ ਹੋਇਆ');
@@ -290,7 +367,7 @@ const finder=(()=>{
     }
     holder.append(head);
     if(!matches.length){
-      holder.append(el('p','empty',say('No matches in the reports read so far. Try a different spelling or clear filters.',
+      holder.append(el('p','empty',say('No matches in the reports read so far. Try another spelling or clear filters. Some names cannot be matched.',
         'ਹੁਣ ਤੱਕ ਪੜ੍ਹੀਆਂ ਰਿਪੋਰਟਾਂ ਵਿੱਚ ਕੋਈ ਮੇਲ ਨਹੀਂ। ਹੋਰ ਸ਼ਬਦ ਵਰਤੋ ਜਾਂ ਫ਼ਿਲਟਰ ਹਟਾਓ।')));
       return;
     }
@@ -336,6 +413,33 @@ const finder=(()=>{
       day.append(el('strong','',String(value)),bar);
       aside.append(day);
     }
+    const groups=new Map();
+    for(const {r} of matches){
+      const id=r.department||'unknown';
+      groups.set(id,(groups.get(id)||0)+1);
+    }
+    const dist=[...groups].sort((a,b)=>b[1]-a[1]);
+    const chart=el('div','f-bars');
+    aside.append(el('h3','',say('Portfolio matches','ਸੰਭਾਵੀ ਵਿਭਾਗ')),chart);
+    function draw(expanded){
+      chart.replaceChildren();
+      for(const [id,count] of dist.slice(0,expanded?dist.length:6)){
+        const label=id==='unknown'?say('Unclassified','ਅਣਪਛਾਤੇ'):parser.portfolios[id][pa];
+        const b=button(label,()=>{
+          state.dept=state.dept===id?'':id;page=1;update();f('matches').scrollIntoView();
+        });
+        b.setAttribute('aria-pressed',String(state.dept===id));
+        const line=el('span');
+        line.style.width=100*count/dist[0][1]+'%';
+        b.append(el('strong','',String(count)),line);chart.append(b);
+      }
+      if(dist.length>6){
+        const more=button(expanded?say('Show fewer','ਘੱਟ ਵੇਖੋ'):say('Show all','ਸਾਰੇ ਵੇਖੋ')+' · '+dist.length,()=>draw(!expanded));
+        more.className='f-more';more.setAttribute('aria-expanded',String(expanded));
+        chart.append(more);
+      }
+    }
+    draw(false);
     aside.append(el('p','',say('Only loaded reports are counted. A reference may point to a question on another date.',
       'ਸਿਰਫ਼ ਲੋਡ ਕੀਤੀਆਂ ਰਿਪੋਰਟਾਂ ਗਿਣੀਆਂ ਹਨ। ਜ਼ਿਕਰ ਕਿਸੇ ਹੋਰ ਮਿਤੀ ਦੇ ਸਵਾਲ ਦਾ ਵੀ ਹੋ ਸਕਦਾ ਹੈ।')));
     return aside;
@@ -347,6 +451,22 @@ const finder=(()=>{
     heading.append(el('h3','',say('Question ','ਸਵਾਲ ')+r.number),el('span','',type),
       el('small','',dateText(r.doc)+' · '+t(r.doc.edition)));
     box.append(heading);
+    if(r.department||r.similar){
+      const detail=el('div','f-context');
+      if(r.department){
+        const title=parser.portfolios[r.department][pa];
+        const dept=button(title,()=>{state.dept=r.department;page=1;update();f('filters').scrollIntoView();});
+        const block=el('span','',say('Portfolio match · ','ਸੰਭਾਵੀ ਵਿਭਾਗ · '));block.append(dept);detail.append(block);
+      }
+      if(r.similar){
+        const block=el('span','',say('Similar 2022 name · ','2022 ਦਾ ਮਿਲਦਾ ਨਾਮ · '));
+        const a=el('a','',r.similar.name+' · '+r.similar.place);
+        a.href='members.html'+(pa?'?lang=pa':'')+'#year=2022&seat=4-'+r.similar.seat;
+        a.target='_blank';a.rel='noopener noreferrer';
+        block.append(a);detail.append(block);
+      }
+      box.append(detail);
+    }
     const tags=el('div','f-tags');
     if(r.ref)tags.textContent=say('Reference only','ਕੇਵਲ ਜ਼ਿਕਰ');
     else if(r.tags.length){
@@ -384,12 +504,12 @@ const finder=(()=>{
     return box;
   }
   function saveCSV(matches){
-    const lines=['sitting_date,assembly,session,edition,question_type,number,entry_kind,source,possible_reply,first_mention,match,sha256,verification'];
+    const lines=['sitting_date,assembly,session,edition,question_type,number,entry_kind,source,possible_reply,first_mention,match,sha256,verification,possible_portfolio,similar_name_2022_seat'];
     for(const {r,hit} of matches){
       const d=r.doc,url=p=>p?d.url+'#page='+p:'';
       lines.push([d.sitting_date,d.assembly,d.session,d.edition,r.type,r.number,
         r.ref?'reference':r.annex?'annexure':'heading',url(r.p),url(r.replyPage),url(r.earlier),url(hit),
-        d.sha256,'automated_check_original'].join(','));
+        d.sha256,'automated_check_original',parser.portfolios[r.department]?.[0]||'',r.similar?.seat||''].join(','));
     }
     const a=el('a');
     a.download='punjab-question-citations.csv';

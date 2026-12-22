@@ -4,6 +4,7 @@ const labels = {
   skip: ['Skip to records','ਰਿਕਾਰਡ ਵੇਖੋ'],
   library: ['Source library','ਸਰੋਤ'],
   findQuestions: ['Search questions & replies','ਸਵਾਲ ਅਤੇ ਜਵਾਬ ਖੋਜੋ'],
+  directory: ['Members','ਮੈਂਬਰ'],
   questions: ['Questions','ਸਵਾਲ'],
   statistics: ['Sitting statistics','ਬੈਠਕ ਦੇ ਅੰਕੜੇ'],
   method: ['Methodology','ਖੋਜ ਵਿਧੀ'],
