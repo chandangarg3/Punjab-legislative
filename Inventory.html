@@ -29,7 +29,16 @@ small,#message{font-size:14px}#message{font-weight:600;padding:5px 0;color:#7444
 .scroll{overflow:auto;margin:12px 0 28px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
 th{font-size:13px;background:#e5eadd}td,th{border-bottom:1px solid #d4ddd1;padding:12px 14px}td{font-size:15px}
 footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
-#guide{font-size:14px}code{word-break:break-word}
+#guide,#help,#matchNote{font-size:14px}
+#selection{background:#e6eee6;border-left:4px solid #154b3e;margin:18px 0;padding:14px 18px}
+#selection strong{font-size:18px}
+#selection p{margin:3px 0}
+#selection .row{margin:10px 0 0;gap:8px}
+#selection button{font-size:14px}
+#count{margin:4px 0}
+td a+a{margin-left:14px}
+td:nth-child(4),td:nth-child(5),th:nth-child(4),th:nth-child(5){text-align:right;font-variant-numeric:tabular-nums}
+code{word-break:break-word}
 @media(max-width:910px){#years{grid-template-columns:repeat(7,1fr)}}
 @media(max-width:550px){#years{grid-template-columns:repeat(5,1fr)}header a,.push{margin:0}header{font-size:21px}.row{gap:8px}details{padding:12px}td,th{padding:10px}button,select,input{font-size:14px}}
 </style>
@@ -42,11 +51,16 @@ footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
 <div class="eyebrow">PUNJAB VIDHAN SABHA &nbsp; / &nbsp; 2002 ONWARD</div>
 <h1>Document inventory</h1>
 <p>Choose a year to see the reports we have located. Add Assembly search results to prepare a download list on your device.</p>
+<section id="selection" hidden>
+<strong id="overview"></strong>
+<p id="matchNote">Matched pages contain a search hit. The full PDF can include other pages. Multiple documents can share a date.</p>
+<div class="row"><button id="recent">Search results from 2002</button><button id="allHits">All search results</button><button id="resetFilters">All sources</button></div>
+</section>
 <div id="years" aria-label="Filter by year"></div>
-<small>Counts show documents by register date. A dash means no document is listed here. A session report can cover several sittings.</small>
+<small>Counts show documents by date in the current selection. A dash means no matching document is listed here. A session report can cover several sittings.</small>
 <details id="add">
 <summary>Add Assembly results or saved records</summary>
-<p>Paste one or more <a href="https://punjabassembly.gov.in/vidhan-search/" target="_blank" rel="noopener">Assembly viewer</a> links, one per line, or the public search response in JSON. You can also select multiple source.json files, lookup lists or a downloader register. Keep headers, cookies and HAR files out.</p>
+<p>Paste one or more <a href="https://punjabassembly.gov.in/vidhan-search/" target="_blank" rel="noopener">Assembly viewer</a> links, one per line, or the public search response in JSON. A saved .txt copy works too. You can also select multiple source.json files, lookup lists or a downloader register. Keep headers, cookies and HAR files out.</p>
 <textarea id="text" rows="3" spellcheck="false" autocomplete="off" aria-label="Assembly links or public JSON" placeholder="https://punjabassembly.gov.in/vidhan-search/view?id=…"></textarea>
 <div class="row"><button class="primary" id="paste">Add to inventory</button><button id="sample">Try 3 March 1997</button><input id="files" aria-label="Import local files" type="file" multiple accept=".json,.csv,.txt"><button id="clear">Clear imports</button></div>
 <p id="guide">Files stay in this tab. Only links you open take you to another site. Refreshing clears your imports. Save the lookup list before you leave. The example uses the public viewer link for document 1670.</p>
@@ -55,11 +69,11 @@ footer{padding:18px 0 40px;border-top:1px solid #d4ddd1;font-size:14px}
 <div class="row"><h2 id="heading">All documents</h2>
 <input type="search" autocomplete="off" spellcheck="false" id="find" class="push" aria-label="Filter documents" placeholder="Date, ID or edition">
 <select id="term" aria-label="Assembly"></select>
-<select id="type" aria-label="Document status"><option value="">All sources</option><option>NeVA</option><option>To check</option><option>On register</option><option>Conflict</option></select>
+<select id="type" aria-label="Document status"><option value="">All sources</option><option>Search results</option><option>NeVA</option><option>To check</option><option>On register</option><option>Conflict</option></select>
 </div>
-<div class="row"><p id="count"></p><button id="export" class="push">Export table</button><button class="primary" id="lookup" disabled>Save lookup.csv</button></div>
-<p id="help" hidden>Only visible rows marked “To check” enter lookup.csv. Drag it onto Catalogue.cmd in the <a href="https://github.com/chandangarg3/Punjab-legislative/archive/refs/heads/windows-downloader.zip" target="_blank" rel="noopener">Windows kit</a>. Review the resulting records.csv before downloading. A conflict blocks that ID until you clear imports and reload corrected data.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Documents"><table><thead><tr><th>Date</th><th>Assembly</th><th>Document</th><th>Pages</th><th>Status</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row"><p id="count"></p><button id="export" class="push">Export table</button><button class="primary" id="lookup" disabled>Save lookup.csv</button><button id="yearZip" class="primary" hidden>Yearly lists (ZIP)</button></div>
+<p id="help" hidden>Only visible “To check” rows are exported. For yearly lists, extract the ZIP first. Drag one lookup.csv onto Catalogue.cmd in the <a href="https://github.com/chandangarg3/Punjab-legislative/archive/refs/heads/windows-downloader.zip" target="_blank" rel="noopener">Windows kit</a>. Review the resulting records.csv before downloading. Start with one year. Conflicting IDs stay out of the list until you clear imports and reload corrected data.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Documents"><table><thead><tr><th>Date</th><th>Assembly</th><th>Document</th><th>PDF pages</th><th id="hitsHead" hidden>Matched pages</th><th>Status</th><th>Source</th></tr></thead><tbody id="rows"></tbody></table></div>
 <footer>Independent research project · <a target="_blank" rel="noopener" href="https://www.pvs.neva.gov.in/">Punjab NeVA</a> · <a target="_blank" rel="noopener" href="https://punjabassembly.gov.in/vidhan-search/">Assembly catalogue</a>
 <p>NeVA links and imported catalogue IDs use different identifiers. Check for overlapping editions before counting sittings. A register entry only records a prior download. Search matches can omit documents. Unknown Assembly and page counts are left blank until the catalogue check.</p></footer>
 </main>
@@ -73,7 +87,9 @@ function day(value){
   const m=/^(\d{1,2})\s+([a-z]+),?\s+(\d{4})$/i.exec(s);
   const d=/^(\d{2})-(\d{2})-(\d{4})$/.exec(s);
   const pad=x=>String(x).padStart(2,'0');
-  let iso=s;
+  // The search service returns local midnight. Never shift the sitting date by timezone.
+  const midnight=/^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?$/.exec(s);
+  let iso=midnight?midnight[1]:s;
   if(m)iso=[m[3],pad(1+months.findIndex(v=>v.toLowerCase()===m[2].toLowerCase())),pad(m[1])].join('-');
   if(d)iso=[d[3],d[2],d[1]].join('-');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(Date.parse(iso))||
@@ -85,7 +101,13 @@ function entry(id,date,assembly='',pages='',saved=false){
     throw Error('Check ID, Assembly and page count.');
   return {id:String(id),date:day(date),assembly:String(assembly),pages:String(pages),saved};
 }
-function fromBook(obj){
+function pageList(value){
+  const ids=String(value).split(',').map(v=>v.trim());
+  if(ids.some(v=>!/^[1-9]\d*$/.test(v))||ids.length!==new Set(ids).size||ids.length>99999)
+    throw Error('Check catalogue or search page IDs.');
+  return ids;
+}
+function fromBook(obj,search=false){
   const f=Object.fromEntries(Object.entries(obj).map(([k,v])=>[k.toLowerCase(),v]));
   const id=f.bookid??f.id;
   const date=f.bookdate||f.title||f.booktitle;
@@ -96,12 +118,27 @@ function fromBook(obj){
   if((f.title&&day(f.title)!==row.date)||(f.year&&String(f.year)!==row.date.slice(0,4)))
     throw Error('Catalogue dates conflict.');
   if(f.bookpages){
-    const ids=String(f.bookpages).split(',').map(v=>v.trim());
-    if(ids.some(v=>!/^\d+$/.test(v))||ids.length!==new Set(ids).size||ids.length>99999)
-      throw Error('Check full page list.');
-    row.pages=String(ids.length);
+    row.fullIds=pageList(f.bookpages);
+    row.pages=String(row.fullIds.length);
+  }
+  // pageIds describes only pages hit by this query. Even a long list can omit pages.
+  if(search){
+    if(!term||!f.title||!f.bookdate||!f.pageids||!Number.isSafeInteger(f.matches))
+      throw Error('Incomplete Assembly search result.');
+    row.hitIds=pageList(f.pageids);
+    if(row.hitIds.length!==f.matches)throw Error('Matching page count disagrees with the search result.');
+    if(/^\d{4}$/.test(f.source)&&String(f.source)!==row.date.slice(0,4))
+      throw Error('Search year disagrees with the sitting date.');
+    if(pageConflict(row))throw Error('Search pages disagree with the catalogue.');
   }
   return row;
+}
+function pageConflict(row){
+  if(!row.pages||!row.hitIds)return false;
+  if(row.hitIds.length>Number(row.pages))return true;
+  if(!row.fullIds)return false;
+  const full=new Set(row.fullIds);
+  return row.hitIds.some(id=>!full.has(id));
 }
 function parse(text){
   text=text.trim();
@@ -111,6 +148,18 @@ function parse(text){
     let root;
     try{root=JSON.parse(text);}catch{throw Error('Invalid JSON. Copy just the public search response.');}
     if(root?.log?.entries||root?.request?.headers)throw Error('Do not use HAR files or request details.');
+    if(Array.isArray(root)&&root.some(v=>v?.book&&('pageIds' in Object(v.book)||'matches' in Object(v.book)))){
+      return root.map((item,i)=>{
+        try{
+          if(!item?.book)throw Error('Missing book.');
+          const row=fromBook(item.book,true);
+          if(!row)throw Error('Missing document ID or date.');
+          if(item.image!=null&&String(item.image)!==String(item.book.pageIds))
+            throw Error('Different page lists in the same result.');
+          return row;
+        }catch(e){throw Error('Result '+(i+1)+'. '+e.message);}
+      });
+    }
     const stack=[root];
     while(stack.length){
       const item=stack.pop();
@@ -150,70 +199,162 @@ function merge(store,items){
     const prev=updated.get(r.id);
     if(!prev){updated.set(r.id,r);continue;}
     const conflict=['date','assembly','pages'].some(k=>prev[k]&&r[k]&&prev[k]!==r[k]);
-    updated.set(r.id,{...prev,assembly:prev.assembly||r.assembly,pages:prev.pages||r.pages,
-      saved:prev.saved||r.saved,conflict:prev.conflict||conflict});
+    const combined={...prev,assembly:prev.assembly||r.assembly,pages:prev.pages||r.pages,
+      saved:prev.saved||r.saved,fullIds:prev.fullIds||r.fullIds};
+    if(r.hitIds)combined.hitIds=[...new Set([...(prev.hitIds||[]),...r.hitIds])];
+    combined.conflict=prev.conflict||conflict||pageConflict(combined)||
+      Boolean(prev.fullIds&&r.fullIds&&prev.fullIds.join(',')!==r.fullIds.join(','));
+    updated.set(r.id,combined);
   }
   return updated;
 }
 function csv(rows){
   return ['ID,Date,Assembly,Pages',...rows.filter(r=>!r.saved&&!r.conflict&&!r.url)
+    .sort((a,b)=>a.date.localeCompare(b.date)||Number(a.id)-Number(b.id))
     .map(r=>[r.id,r.date,r.assembly,r.pages].join(',')),''].join('\r\n');
 }
-if(typeof module!=='undefined')module.exports={parse,merge,csv};
+
+// Produce one standard ZIP download. Entries use fixed ASCII names, UTF-8 CSV and
+// the uncompressed ZIP method so that the offline page needs no external libraries.
+function yearLists(rows){
+  const years=new Map();
+  for(const r of rows){
+    if(r.saved||r.conflict||r.url)continue;
+    const y=r.date.slice(0,4);
+    if(!years.has(y))years.set(y,[]);
+    years.get(y).push(r);
+  }
+  return [...years.keys()].sort().map(y=>[y+'/lookup.csv','\ufeff'+csv(years.get(y))]);
+}
+
+function zipLists(rows){
+  const entries=yearLists(rows),encoder=new TextEncoder();
+  const parts=[],directory=[];
+  let offset=0,size=0;
+  for(const [path,content] of entries){
+    const name=encoder.encode(path),body=encoder.encode(content);
+    let crc=0xffffffff;
+    for(const byte of body){
+      crc^=byte;
+      for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+    }
+    // The two ZIP headers share fields from the extraction version through the name length.
+    const local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true);
+    local.setUint16(4,20,true);
+    local.setUint16(12,33,true); // earliest DOS date
+    local.setUint32(14,~crc,true);
+    local.setUint32(18,body.length,true);
+    local.setUint32(22,body.length,true);
+    local.setUint16(26,name.length,true);
+    const central=new DataView(new ArrayBuffer(46));
+    central.setUint32(0,0x02014b50,true);
+    central.setUint16(4,20,true);
+    new Uint8Array(central.buffer,6).set(new Uint8Array(local.buffer,4));
+    central.setUint32(42,offset,true);
+    parts.push(local,name,body);
+    directory.push(central,name);
+    offset+=30+name.length+body.length;
+    size+=46+name.length;
+  }
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,entries.length,true);
+  end.setUint16(10,entries.length,true);
+  end.setUint32(12,size,true);
+  end.setUint32(16,offset,true);
+  return new Blob([...parts,...directory,end],{type:'application/zip'});
+}
+
+if(typeof module!=='undefined')module.exports={parse,merge,csv,yearLists,zipLists};
 
 const $=id=>document.getElementById(id);
 const library=[{"id":"pilot-2026-03-09","date":"2026-03-09","assembly":"16","label":"Unedited","pages":160,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/09ac512e-399d-48fe-85b1-0f96ff705964.pdf","sha256":"fe2d840e9c6f96643ed4c1ec0080adf76f586e81ff85ba99911d697bbfb9c1b8"},{"id":"bulletin-2026-03-08","date":"2026-03-08","assembly":"16","label":"Official report","pages":117,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/33c6bb81-5781-433e-a0ea-52445b83773b.pdf","sha256":"3a2fd32ad26a13bfbc5de29f2e868a01ee84212e4041e44429a1009b03ad8586"},{"id":"bulletin-2026-03-16","date":"2026-03-16","assembly":"16","label":"Official report","pages":131,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/be0f6439-602e-4ce1-b000-bb0040dcb2dc.pdf","sha256":"78739d67bb59fd3f8fc8d5cd8db7260bab0ac42e7286a9d67db4fd2357a326d7"},{"id":"bulletin-2024-09-04","date":"2024-09-04","assembly":"16","label":"Official report","pages":124,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/5bd75173-d6d9-4b76-a659-a29337923c8a.pdf","sha256":"25060a4e1806ebbfa681d8ccd187b738510ad805d98d53149a5ef35f9c8db256"},{"id":"bulletin-2026-03-12","date":"2026-03-12","assembly":"16","label":"Official report","pages":132,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/6dace888-1243-4f40-a333-e305db6c9c77.pdf","sha256":"251d6db4bb7094b3e46a3c8a5de3e80675947142ebfdcd64dbd0b56574bdfd87"},{"id":"bulletin-2018-12-14","date":"2018-12-14","assembly":"15","label":"Session report","pages":69,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/4d0e6bc0-1b50-48fa-9887-a74117222641.pdf","sha256":"c6247cd48204c1e535f658332caaf6b8c4fd66267bab1e13a12dd92b95160bb0"},{"id":"source-2020-10-20","date":"2020-10-20","assembly":"15","label":"Official report","pages":160,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/bf93ce7d-0f04-4f46-a56e-9b4ec80d3c72.pdf","sha256":"21529cc2171ce9e85850d81f7b7549ac55b4f9b6b423d6cb5a74d1d6ea39354d"},{"id":"source-2024-09-02","date":"2024-09-02","assembly":"16","label":"Official report","pages":54,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/32eb057f-c715-4fc9-91c8-6ff8125e4251.pdf","sha256":"0d2864c41cfbff79434c21c5e1ba6848f4565fea1efd9fa79e3f78a7ba3a5f24"},{"id":"source-2025-07-15","date":"2025-07-15","assembly":"16","label":"Official report","pages":128,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/ba9007c7-7b3d-46d8-8313-5d5aaf76246d.pdf","sha256":"7a0bf4d1d81a1b31a20e3dbaec5dc602a703c85c2f05e95b19dbc78f5b3b252d"},{"id":"source-2025-09-29","date":"2025-09-29","assembly":"16","label":"Official report","pages":129,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/3ab7c94f-0ee1-4fd7-b41f-10ed11f80313.pdf","sha256":"c09615c474912d6dedf12648551a4432679cbc829957db7bf28c10b9bf5e269a"},{"id":"source-2025-11-24","date":"2025-11-24","assembly":"16","label":"Session report","pages":33,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/4bf85b79-d648-4231-b173-cae397890925.pdf","sha256":"08b303bd7bd86c2dd1341fecbfbe66aa94f53b536f5a2f77a30b6487fc587fa9"},{"id":"source-2026-03-10","date":"2026-03-10","assembly":"16","label":"Unedited","pages":145,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/ff9e856c-4fa3-4b65-9012-2d0c57b26e2c.pdf","sha256":"e6b15cf5422f4093e9ea8935601611c109781c79073871e289594b62799f84af"},{"id":"bulletin-2026-08-05","date":"2026-08-05","assembly":"16","label":"Official report","pages":153,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/6da9ee2a-f168-440c-83da-97a70f3fac58.pdf","sha256":"6557f95fe85d71ee9de894eb001d9a06c23abd5e0cf3031ff0adb48e21b98360"},{"id":"source-2026-08-06","date":"2026-08-06","assembly":"16","label":"Unedited","pages":123,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/2109af71-92c3-4548-a90f-01601c7f6d93.pdf","sha256":"00625bac85676bb9f9a7ab7f36b52f979f7d70d69faa57dfc1d6dbe99a69b5ce"},{"id":"bulletin-2026-08-07","date":"2026-08-07","assembly":"16","label":"Official report","pages":87,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/b7d4556a-7944-459f-bf3c-f28197bdb7fe.pdf","sha256":"127fb9e74c144c5fd8976393a9f2ec25f803778eb51c1a9f2a6650b477f95534"},{"id":"source-2026-10-22","date":"2026-10-22","assembly":"16","label":"Official report","pages":12,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/cff2e8b3-d888-495e-8841-4e7dee39cd0a.pdf","sha256":"803d07152dfdfa78dcd275a640b1295c3547497963b18fd4c896ba84c3c6424b"},{"id":"source-2026-12-16","date":"2026-12-16","assembly":"16","label":"Punjabi bulletin","pages":4,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/52b08801-21db-412d-a9d2-d648b71dcd21.pdf","sha256":"8af2b3704a3d363753cffc88a78d735f03e00b00061d4f835016039242b554dd"},{"id":"unedited-2025-09-26","date":"2025-09-26","assembly":"16","label":"Unedited","pages":122,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/1abc2fdf-317b-40c2-b6be-59f4ca96b7ff.pdf","sha256":"4cecb61ca996d5800ef7e5c285bb5151273b6c44ba3f53e46359476a1738cc65"},{"id":"unedited-2026-03-06","date":"2026-03-06","assembly":"16","label":"Unedited","pages":34,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/79263a93-3597-431c-975b-2ca34e1496e8.pdf","sha256":"f1927c84232865d2a4b5915c76d14a66ce25ac5132bd0469a0765199d93bda18"},{"id":"unedited-2026-04-13","date":"2026-04-13","assembly":"16","label":"Unedited","pages":65,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/10c368f2-48f6-4d50-b057-820194cc8657.pdf","sha256":"b54b7bf2a7b72f9b0dff0ddbe69f0d8adf3549989a8896e7a9968ca9d5910863"},{"id":"unedited-2026-05-01","date":"2026-05-01","assembly":"16","label":"Unedited","pages":107,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/bc7bad5b-a6c5-4c5a-8740-ea1d4e31af9f.pdf","sha256":"7720f91114505ba5701bee2248713ded6dc52ca53a25a3271fe5bb1d8ca0dbcf"},{"id":"unedited-2026-12-16","date":"2026-12-16","assembly":"16","label":"Unedited","pages":85,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/279bff52-6f42-43de-94fc-bc8f146e7225.pdf","sha256":"532eb15912350780d44e31bdd47877997bcc5c5eb25daa29253da0570ae51853"},{"id":"english-bulletin-2026-05-01","date":"2026-05-01","assembly":"16","label":"English bulletin","pages":7,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/635c7efb-67f0-4c92-8e62-503426dae31e.pdf","sha256":"84288c1b5c9bd3a7d1a415e4b21b55f654cc18fe0bdb6cd92f209f0ad5255e59"},{"id":"session-report-2025-09-29","date":"2025-09-29","assembly":"16","label":"Session report","pages":103,"url":"https://cms.neva.gov.in/NeVA/PB/FileStructures/Notices/eaa90131-dbe5-4649-8536-b0c4776431f6.pdf","sha256":"785f59f9a066761c873b22bd1ae0af700d5346070c3152ebc349dc4eaaf90913"}];
-let imports=new Map(),year='',visible=[];
+let imports=new Map(),year='',visible=[],since=false;
 const status=r=>r.url?'NeVA':r.conflict?'Conflict':r.saved?'On register':'To check';
 const link=r=>r.url||'https://punjabassembly.gov.in/DigitizationApllication/api/VSSearch/getbook/'+r.id;
+const report=r=>r.url||'https://punjabassembly.gov.in/DigitizationApllication/api/VSSearch/pdf/'+r.id+'.pdf';
 function save(name,value){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(['\ufeff',value],{type:'text/csv;charset=utf-8'}));
+  a.href=URL.createObjectURL(value instanceof Blob?value:new Blob(['\ufeff',value],{type:'text/csv;charset=utf-8'}));
   a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 }
 function render(){
   const data=[...library,...imports.values()];
-  const years=new Set(Array.from({length:25},(_,i)=>String(2002+i)));
-  const counts=new Map();
-  for(const r of data){const y=r.date.slice(0,4);years.add(y);counts.set(y,(counts.get(y)||0)+1);}
-  $('years').replaceChildren();
-  for(const y of ['',...Array.from(years).sort()]){
-    const b=document.createElement('button'),n=document.createElement('span');
-    b.textContent=y||'All';n.textContent=y?(counts.get(y)||'–'):data.length;
-    b.append(n);if(y&&!counts.has(y))b.className='missing';
-    b.setAttribute('aria-pressed',year===y);
-    b.onclick=()=>{year=y;render();[...$('years').children].find(x=>x.getAttribute('aria-pressed')==='true').focus({preventScroll:true});};
-    $('years').append(b);
-  }
+  const hits=data.filter(r=>r.hitIds);
+  const summary=hits.filter(r=>r.date>='2002-01-01');
+  $('selection').hidden=!hits.length;
+  $('overview').textContent=hits.length+' search results · '+new Set(hits.map(r=>r.date)).size+' distinct dates';
+  $('recent').textContent='From 2002 ('+summary.length+')';
+  $('recent').disabled=!summary.length;
   const term=$('term').value;
   const terms=[...new Set(data.map(r=>r.assembly).filter(Boolean))].sort((a,b)=>a-b);
   $('term').replaceChildren(new Option('All assemblies',''),...terms.map(t=>new Option('Assembly '+t,t)));
   if(terms.includes(term))$('term').value=term;
   const q=$('find').value.trim().toLowerCase(),type=$('type').value;
-  visible=data.filter(r=>r.date.startsWith(year)&&(!type||status(r)===type)&&(!$('term').value||r.assembly===$('term').value)&&
-    [r.date,r.id,r.label,r.assembly].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
-  $('heading').textContent=year||'All documents';
+  $('recent').setAttribute('aria-pressed',since);
+  $('allHits').setAttribute('aria-pressed',type==='Search results'&&!since);
+  const eligible=data.filter(r=>(!since||r.date>='2002-01-01')&&
+    (type==='Search results'?r.hitIds:!type||status(r)===type)&&(!$('term').value||r.assembly===$('term').value)&&
+    [r.date,r.id,r.label,r.assembly].join(' ').toLowerCase().includes(q));
+  const years=new Set(Array.from({length:25},(_,i)=>String(2002+i)));
+  for(const r of data)if(!since||r.date>='2002-01-01')years.add(r.date.slice(0,4));
+  const counts=new Map();
+  for(const r of eligible){const y=r.date.slice(0,4);counts.set(y,(counts.get(y)||0)+1);}
+  $('years').replaceChildren();
+  for(const y of ['',...Array.from(years).sort()]){
+    const b=document.createElement('button'),n=document.createElement('span');
+    b.textContent=y||'All';n.textContent=y?(counts.get(y)||'–'):eligible.length;
+    b.append(n);if(y&&!counts.has(y))b.className='missing';
+    b.setAttribute('aria-pressed',year===y);
+    b.onclick=()=>{year=y;render();[...$('years').children].find(x=>x.getAttribute('aria-pressed')==='true').focus({preventScroll:true});};
+    $('years').append(b);
+  }
+  visible=eligible.filter(r=>r.date.startsWith(year)).sort((a,b)=>b.date.localeCompare(a.date)||Number(a.id)-Number(b.id));
+  $('heading').textContent=year||(since?'2002 onward':type||'All documents');
+  const matched=visible.reduce((total,r)=>total+(r.hitIds?.length||0),0);
+  $('hitsHead').hidden=!matched;
   const ready=visible.filter(r=>status(r)==='To check').length;
-  $('count').textContent=visible.length+' shown · '+ready+' to check';
+  $('count').textContent=[visible.length+' shown',new Set(visible.map(r=>r.date)).size+' dates',
+    matched?matched.toLocaleString('en-IN')+' matched pages':'',imports.size?ready+' to check':''].filter(Boolean).join(' · ');
   $('lookup').disabled=!ready;$('export').disabled=!visible.length;
   $('help').hidden=!imports.size;
+  $('yearZip').hidden=new Set(visible.filter(r=>status(r)==='To check').map(r=>r.date.slice(0,4))).size<2;
   const table=$('rows');table.replaceChildren();
   for(const r of visible){
     const tr=table.insertRow();
-    for(const v of [r.date,r.assembly||'–',r.label||'ID '+r.id,r.pages||'–',status(r)])tr.insertCell().textContent=v;
-    const a=document.createElement('a');a.textContent=r.url?'Report':'Catalogue';a.href=link(r);a.target='_blank';a.rel='noopener';
-    tr.insertCell().append(a);
+    const values=[r.date,r.assembly||'–',r.label||'ID '+r.id,r.pages||'–'];
+    if(matched)values.push(r.hitIds?.length||'–');
+    for(const v of [...values,status(r)])tr.insertCell().textContent=v;
+    const cell=tr.insertCell();
+    for(const [title,href] of r.url?[['Report',r.url]]:[['PDF',report(r)],['Catalogue',link(r)]]){
+      const a=document.createElement('a');a.textContent=title;a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+      cell.append(a);
+    }
   }
-  if(!visible.length){const c=table.insertRow().insertCell();c.colSpan=6;c.textContent='No entries in this selection.';}
+  if(!visible.length){const c=table.insertRow().insertCell();c.colSpan=matched?7:6;c.textContent='No entries in this selection.';}
 }
+function selectGroup(type='',recent=false){
+  since=recent;year='';$('term').value=$('find').value='';
+  $('type').value=type;
+  render();
+}
+$('recent').onclick=()=>selectGroup('Search results',true);
+$('allHits').onclick=()=>selectGroup('Search results');
+$('resetFilters').onclick=()=>selectGroup();
 function load(values){
   try{
     const rows=values.flatMap(parse),size=imports.size;
     imports=merge(imports,rows);
     const bad=[...imports.values()].filter(r=>r.conflict).length;
     $('message').textContent=(imports.size-size)+' new IDs · '+(rows.length-imports.size+size)+' repeated · '+bad+' conflicting IDs';
-    year='';$('term').value=$('type').value=$('find').value=$('text').value='';
-    render();
+    $('text').value='';
+    const isSearch=rows.some(r=>r.hitIds);
+    selectGroup(isSearch?'Search results':'');
+    if(isSearch){
+      $('add').open=false;
+      $('selection').scrollIntoView({block:'start'});
+    }
   }catch(e){$('message').textContent=e.message+' No entries added.';}
 }
 $('paste').onclick=()=>load([$('text').value]);
@@ -224,11 +365,13 @@ $('files').onchange=async e=>{
   try{if(files.length)load(await Promise.all(files.map(f=>f.text())));}
   catch{$('message').textContent='Could not read the selected files.';}
 };
-$('clear').onclick=()=>{imports.clear();year='';for(const id of ['term','find','type','text'])$(id).value='';$('message').textContent='Imports cleared.';render();};
+$('clear').onclick=()=>{imports.clear();year='';since=false;for(const id of ['term','find','type','text'])$(id).value='';$('message').textContent='Imports cleared.';render();};
 $('lookup').onclick=()=>save('lookup.csv',csv(visible));
-$('export').onclick=()=>save('inventory.csv',['Date,Assembly,Document,Pages,Status,Source,SHA256',
-  ...visible.map(r=>[r.date,r.assembly,r.label||r.id,r.pages,status(r),link(r),r.sha256||''].join(',')),''].join('\r\n'));
-$('find').oninput=$('type').onchange=$('term').onchange=render;
+$('yearZip').onclick=()=>save('assembly-lists.zip',zipLists(visible));
+$('export').onclick=()=>save('inventory.csv',['Date,Assembly,Document,Pages,MatchedPages,Status,Source,SHA256,PDF',
+  ...visible.map(r=>[r.date,r.assembly,r.label||r.id,r.pages,r.hitIds?.length||'',status(r),link(r),r.sha256||'',report(r)].join(',')),''].join('\r\n'));
+$('find').oninput=$('term').onchange=render;
+$('type').onchange=()=>{since=false;render();};
 render();
 </script>
 </html>

@@ -9,6 +9,10 @@ Prepare a new list
   with the search page and add any missing result pages. Use public response
   bodies only. Never use HAR files, request headers or session details.
 
+  The inventory counts matched pages separately from full PDF pages.
+  Searches can miss documents. Different IDs on one date remain separate.
+  You can load the same search response as a .txt or .json file.
+
   If you already downloaded reports, also select register.csv from
   %USERPROFILE%\Punjab Legislative. This excludes registered IDs. The page
   also excludes conflicting IDs. The display includes separate NeVA links
@@ -16,7 +20,11 @@ Prepare a new list
 
   Filter your selection by year or Assembly. Viewer links often have no
   Assembly number, so leave All assemblies selected for these links.
-  Click Save lookup.csv. Drag that CSV onto Catalogue.cmd. If drag and drop
+  Choose From 2002 to see only Assembly search results from that year
+  onward. Choose Yearly lists (ZIP) to save one list per represented year.
+  Extract that ZIP and start with one year's lookup.csv. To save the
+  current selection in one file instead, click Save lookup.csv.
+  Drag the chosen lookup.csv onto Catalogue.cmd. If drag and drop
   is unavailable, put lookup.csv beside Catalogue.cmd and double-click
   Catalogue.cmd. Press Y only after reviewing the dated IDs. This checks
   one public catalogue entry per ID, three seconds apart. No PDFs yet.
