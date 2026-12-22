@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Search Punjab Assembly election outcomes since 2002 and look up 2022 profiles in the official handbook.">
+  <title>Members · Punjab Legislative</title>
+  <link rel="stylesheet" href="library.css">
+  <script src="library.js" defer></script>
+  <link rel="stylesheet" href="members.css">
+  <script type="module" src="members.mjs"></script>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+</head>
+<body data-view="members">
+  <a href="#members" class="skip" data-t="skip">Skip to records</a>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="index.html" lang="en"><svg viewBox="0 0 42 38" aria-hidden="true"><path d="M3 12 12 9 15 2 25 1 29 9 39 12v4H3ZM5 18h5v14H5zm9 0h5v14h-5zm9 0h5v14h-5zm9 0h5v14h-5zM1 34h40v3H1Z" fill="currentColor"/><path d="M14 10h14" stroke="white" stroke-width="1.5"/></svg>Punjab Legislative</a>
+      <nav aria-label="Primary">
+        <a href="index.html" data-t="library">Source library</a>
+        <a href="questions.html" data-t="questions">Questions</a>
+        <a aria-current="page" href="members.html" data-t="directory">Members</a>
+        <a href="sittings.html" data-t="statistics">Sitting statistics</a>
+        <a href="archive.html" data-t="archive">Archive</a>
+      </nav>
+      <button id="language" lang="pa"><span data-icon="globe"></span><span id="switch">ਪੰਜਾਬੀ</span></button>
+    </div>
+  </header>
+  <main id="members" class="wrap">
+    <div id="era" class="kicker"></div>
+    <h1 id="memberTitle">Members &amp; constituencies</h1>
+    <p id="memberLead"></p>
+    <div id="acquire">
+      <div>
+        <h2 id="loadTitle"></h2>
+        <p id="loadNote"></p>
+        <div id="selection"></div>
+        <button class="primary" id="loadPoll"></button>
+      </div>
+      <div id="firstYears"></div>
+    </div>
+    <div id="pollStatus" role="status"></div>
+    <section id="roster" hidden>
+      <div id="memberTools" role="search">
+        <label class="search"><span data-icon="search"></span><input type="search" id="term" maxlength="100" autocomplete="off"></label>
+        <select id="electionYear"></select>
+        <select id="electionKind"></select>
+        <select id="affiliation"></select>
+        <button id="allSeats" data-t="reset"></button>
+      </div>
+      <div id="focusSeat" hidden></div>
+      <div id="memberStats"></div>
+      <div id="seatInfo">
+        <div id="memberHeading">
+          <h2 id="memberCount" role="status"></h2>
+          <button id="copyMember"></button>
+        </div>
+        <p id="caveat"></p>
+        <div id="memberRows"></div>
+        <div id="memberPager"></div>
+      </div>
+    </section>
+    <div id="methodNotes">
+      <section>
+        <h2 id="why"></h2>
+        <p id="yearNote"></p>
+        <p id="gapNote"></p>
+        <a id="pollSource" target="_blank" rel="noopener noreferrer"></a>
+      </section>
+      <section id="handbook">
+        <h2 id="profiles"></h2>
+        <p id="profileNote"></p>
+        <a id="bookSource" target="_blank" rel="noopener noreferrer"></a>
+        <button id="loadBook" class="primary" hidden></button>
+        <p id="profileStatus" role="status"></p>
+      </section>
+    </div>
+    <section id="citation" lang="en">
+      <h3>Election data and terms</h3>
+      <p>Ananay Agarwal, Neelesh Agrawal, Saloni Bhogale, Sudheendra Hangal, Francesca Refsum Jensenius, Mohit Kumar, Chinmay Narayan, Basim U Nissa, Priyamvada Trivedi, and Gilles Verniers. 2021. “TCPD Indian Elections Data v2.0” and “TCPD Indian Election Data Codebook v2.0”, Trivedi Centre for Political Data, Ashoka University.</p>
+      <p>This independent, non-commercial tool reads the June 2023 Punjab archive from TCPD. TCPD does not endorse this project or guarantee the accuracy of results. Check the <a target="_blank" rel="noopener noreferrer" href="https://lokdhaba.ashoka.edu.in/static/media/2022Feb12LokDhabaCodebook.21040cf7.pdf#page=3">terms of use</a> and original election reports before citing.</p>
+    </section>
+  </main>
+  <footer><div class="wrap"><span data-t="independent"></span><a href="https://www.pvs.neva.gov.in/" target="_blank" rel="noopener" data-t="neva"></a></div></footer>
+</body>
+</html>

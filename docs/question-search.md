@@ -4,6 +4,14 @@ Open [Questions & replies](https://chandangarg3.github.io/Punjab-legislative/que
 
 Use the field menu to search the question, a possible reply, the member heading in Gurmukhi or an exact number. English keywords such as *schools* expand to a small set of related Punjabi spellings. The choices under **Question keywords** reflect word matches in question headings and bodies. A place can be mentioned without being the member's constituency. A name match can refer to a co-signatory or a substitute. Check the original for attribution.
 
+## Portfolio and name filters
+
+The portfolio filter uses the address to the minister in the opening lines of the question. It checks for the minister marker and known spellings, including font substitutions. A question can address one minister while mentioning other departments. A result for a portfolio does not identify the person who answered. The breakdown includes an unclassified group for references and missing or unrecognized addresses.
+
+**Match 2022 names** reads the [TCPD election source](history.md#public-member-lookup) on request. Select a possible name or search member headings by an English name or seat name. The reader compares consonants in the Gurmukhi heading with the names of general election winners. A match must be unique and clearly closer than alternatives. Longer spellings can differ by one consonant. The tool skips ambiguous, jointly numbered and parenthetical headings. Compare the printed question, substitutions and election date manually before attributing a question. A 2022 result cannot establish who held the seat at a later sitting.
+
+The CSV includes the possible portfolio and seat number when available. The search link can carry a selected seat or request name matching, which requires the reader to load the election file again. All counts are conditional on the files and filters in use. The method cannot establish that a person asked no questions.
+
 ## Reading a result
 
 - Numbering is local to an edition, sitting and question type. Each section reference counts once for its sitting. Another sitting can repeat the number. Follow **Same number** to compare the originals.

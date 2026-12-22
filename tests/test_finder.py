@@ -22,3 +22,15 @@ class FinderTests(unittest.TestCase):
             relative = 'web/pdfjs/' + name
             self.assertIn(relative, preview.PUBLIC)
             self.assertEqual(hashlib.sha256((preview.ROOT/relative).read_bytes()).hexdigest(), sha)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js not installed')
+    def test_elections_portfolios_and_name_safety(self):
+        subprocess.run(['node', 'tests/members.mjs'], cwd=preview.ROOT, check=True)
+
+    def test_directory_ships_code_without_source_records(self):
+        assets = preview.routes()
+        for name in ('members.html', 'members.mjs', 'elections.mjs', 'name-search.mjs', 'portfolios.mjs'):
+            self.assertIn('/web/' + name, assets)
+        self.assertFalse(any(path.endswith(('.gz', '.csv', '.pdf')) for path in assets))
+        self.assertNotIn('/review/history.json', assets)
+        self.assertNotIn('/review/pages.json', assets)

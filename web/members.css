@@ -1,0 +1,76 @@
+#members{padding:42px 0 54px;min-height:76vh}
+#members h1{font-size:clamp(38px,5vw,58px)}
+#memberLead,#members p{line-height:1.65;max-width:77ch}
+#members :disabled{opacity:.6;cursor:default}
+#members a{font-weight:600}
+#acquire,#methodNotes{display:grid;grid-template-columns:1fr 1fr;gap:45px;margin-top:30px}
+#acquire{background:#fffefa;border:1px solid #cbd6ca;border-radius:12px;overflow:hidden;align-items:stretch}
+#acquire>div:first-child{align-self:center;padding:32px 0 32px 33px}
+#acquire p,#methodNotes p{color:var(--muted);margin:12px 0;font-size:15px}
+#acquire .primary{margin-top:10px}
+#firstYears{background:#edf2e8;display:grid;padding:14px 28px}
+#firstYears button{justify-content:start;border-bottom:1px solid #cfdbcf;color:var(--green);padding:11px 6px;gap:18px;font-family:var(--serif);font-size:24px;font-weight:normal}
+#firstYears button:last-child{border:0}
+#firstYears small{font:500 14px system-ui;color:var(--muted)}
+#firstYears .icon{margin-left:auto}
+#firstYears button:hover{background:#dce7d9}
+#roster{margin:22px 0;scroll-margin:12px}
+#memberTools,#memberStats,#memberHeading,#memberPager,.elect-actions,.elect,#focusSeat{display:flex;align-items:center;gap:15px}
+#memberTools{background:white;border-radius:8px;border:1px solid #cad6cb;padding:12px 18px;font-size:14px;box-shadow:0 3px 12px #16332407}
+#memberTools input{font-size:16px}
+#memberTools select{height:38px;color:var(--green);font-weight:600;padding:4px 6px 4px 14px;border-left:1px solid var(--rule)}
+#memberTools button,#copyMember,#focusSeat button{color:var(--green);text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#memberStats{margin:18px 0 28px;gap:10px;flex-wrap:wrap}
+#memberStats button{display:flex;flex:1;min-width:105px;justify-content:space-between;padding:11px 15px;border:1px solid #cfdbcd;background:#eef2e9;color:var(--green);border-radius:6px}
+#memberStats button[aria-pressed=true]{color:white;background:var(--green)}
+#memberStats button:hover{border-color:var(--green)}
+#memberStats button span{font-size:13px;font-weight:500}
+#focusSeat{margin-top:15px;flex-wrap:wrap}
+#memberHeading{justify-content:space-between;scroll-margin:14px;flex-wrap:wrap;gap:8px}
+#caveat{font-size:14px;color:var(--muted);margin:6px 0 18px}
+#memberRows{border-top:2px solid var(--green)}
+.elect{border-bottom:1px solid var(--rule);align-items:start;padding:20px 2px;gap:34px}
+.elect-id strong,.elect-result strong{display:block;color:var(--green)}
+.elect-id strong{font:25px var(--serif)}
+.elect-id{min-width:100px}
+.elect-id span,.elect-result span{color:var(--muted);font-size:14px}
+.elect-main h3{font-size:24px;line-height:1.1}
+.elect-main p{font-size:15px;margin-top:6px}
+.elect-result{margin-left:auto;text-align:right;flex-shrink:0}
+.elect-actions{flex-wrap:wrap;font-size:13px;gap:8px 16px;margin-top:10px;color:var(--green)}
+.elect-actions button{text-decoration:underline;text-underline-offset:4px}
+#memberPager{justify-content:center;font-size:14px;margin:22px auto}
+#memberPager button{padding:8px 12px;border-radius:6px;border:1px solid var(--rule)}
+#methodNotes{border-top:1px solid var(--rule);padding:26px 0;font-size:14px}
+#methodNotes h2{font-size:24px}
+#loadBook{display:block;margin-top:14px}
+#citation{padding:18px 22px;background:#eef1e6;border-radius:9px;color:#40544c;font-size:13px}
+#members #citation p{max-width:none;margin-top:8px}
+#pollStatus:not(:empty){background:#fff2d7;padding:15px;margin-top:10px}
+@media(max-width:930px){
+ #memberTools{flex-wrap:wrap}
+ #memberTools .search{flex-basis:100%;border-bottom:1px solid var(--rule)}
+ #memberTools select{flex:1;border:0;padding-left:0}
+ .elect{gap:18px}
+}
+@media(max-width:690px){
+ #members{padding:24px 0}
+ #acquire,#methodNotes{grid-template-columns:1fr;gap:20px}
+ #acquire>div:first-child{padding:18px 16px 0}
+ #firstYears{padding:5px 14px}
+ #firstYears button{font-size:22px}
+ #memberTools{gap:8px;padding:12px}
+ #memberTools select{font-size:13px;flex:auto;max-width:100%}
+ #memberStats{gap:7px;margin:12px 0 22px}
+ #memberStats button{padding:8px;min-width:87px;font-size:14px}
+ #memberHeading h2{font-size:25px}
+ .elect{display:grid;gap:9px;grid-template-columns:1fr}
+ .elect-id,.elect-result{display:flex;align-items:center;gap:10px}
+ .elect-id strong{font-size:18px}
+ .elect-main h3{font-size:22px}
+ .elect-result{margin:0;text-align:left;font-size:14px;flex-wrap:wrap;gap:7px}
+ .elect-result span{font-size:13px}
+ .elect-actions{margin:8px 0;gap:6px 14px}
+}
+#members a .icon{width:14px;height:14px;vertical-align:middle;margin-left:5px}
+#selection{font-size:14px;color:var(--green);font-weight:600;overflow-wrap:anywhere}

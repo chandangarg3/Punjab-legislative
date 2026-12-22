@@ -22,7 +22,8 @@ PUBLIC = {"web/" + name for name in ("index.html", "assembly.svg", "mark.svg", "
                                      "gate.js", "records.js", "archive.html", "archive.css", "archive.js",
                                      "questions.html", "sittings.html", "finder.js", "finder.css",
                                      "reader.html", "reader.css", "reader.mjs", "receipts.mjs",
-                                     "question-index.mjs", "pdfjs/LICENSE", "pdfjs/pdf.min.mjs",
+                                     "members.html", "members.mjs", "members.css", "elections.mjs",
+                                     "name-search.mjs", "portfolios.mjs", "question-index.mjs", "pdfjs/LICENSE", "pdfjs/pdf.min.mjs",
                                      "pdfjs/pdf.worker.min.mjs")}
 PUBLIC.update(("data/questions.json", "data/sittings.json", "data/sources.json"))
 

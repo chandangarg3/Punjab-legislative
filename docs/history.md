@@ -2,6 +2,23 @@
 
 The archive has one row per year through 2026. Each count measures the available records in that collection. A year with legislation or an election can still have no searchable question entries. The owner preview includes working data. The default preview shows only the registered source links.
 
+## Public member lookup
+
+[Members and constituencies](https://chandangarg3.github.io/Punjab-legislative/members.html) reads the [Punjab Assembly election file](https://github.com/tcpd/tcpd-ld-data-archive/blob/main/downloads/Punjab/Punjab_AE.csv.gz) directly from TCPD after the reader selects a year or presses **Load election results**. This independent tool is for non-commercial research. The static site contains no copy of the election rows or handbook profiles. The election file identifies winners at the time of each election. A later change in membership or party may be absent.
+
+The June 2023 snapshot supplies 584 general election results from 2002, 2007, 2012, 2017 and 2022. It also contains 19 separate by-election results within that period. Beas is absent from the 2007 general election rows. The interface links to [coverage of the deferred poll](https://in.rediff.com/news/report/punpoll/20070314.htm). The private historical workflow below uses that report to supplement the snapshot. The public browser tool keeps the two sources distinct.
+
+- Select an election type before looking up a year. Party codes describe the poll, and AAAP is displayed as AAP. Counts refer to results. A member may have won several elections.
+- **Seat history** follows the seat number only within its delimitation period. The first period covers the 2002 and 2007 general elections. The second starts with the 2012 election. Switch to by-elections to check the same seat within that period.
+- **Locate profiles** downloads the official 2022 handbook directly from NeVA. The browser checks its fingerprint and all 117 numbered headings before enabling page links. It uses the seat number as the lookup key. Only the profile page links are shown.
+- **Find question headings** takes a 2022 seat into the [question finder](question-search.md). Later changes in who held a seat, joint questions and similar names require manual checks.
+
+The client checks SHA-256 before parsing either file and fails closed if a source changes. To refresh the directory, compare the new source against the old one, including election types and missing seats. Verify page links independently before updating checks. No release dataset or review file is generated.
+
+### Attribution
+
+Ananay Agarwal, Neelesh Agrawal, Saloni Bhogale, Sudheendra Hangal, Francesca Refsum Jensenius, Mohit Kumar, Chinmay Narayan, Basim U Nissa, Priyamvada Trivedi, and Gilles Verniers. 2021. “TCPD Indian Elections Data v2.0” and “TCPD Indian Election Data Codebook v2.0”, Trivedi Centre for Political Data, Ashoka University. See the [codebook and terms of use](https://lokdhaba.ashoka.edu.in/static/media/2022Feb12LokDhabaCodebook.21040cf7.pdf#page=3). No endorsement or guarantee of accuracy is implied.
+
 ## Rebuild locally
 
 Run the [question pilot](pilot-method.md) and these commands from the repository root with Python 3.12 and Poppler. The first historical import downloads about 200 MB. Cached files are reused.

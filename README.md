@@ -4,6 +4,8 @@ Independent, non-partisan research on the Punjab Vidhan Sabha. The [source libra
 
 [Search questions and replies](https://chandangarg3.github.io/Punjab-legislative/questions.html) in selected NeVA reports for 2024 and 2026. Enter an English keyword, a Gurmukhi term or a question number, then search one sitting or all listed reports. The [search guide](docs/question-search.md) explains the coverage, automatic page links and citation exports.
 
+[Explore members and constituencies](https://chandangarg3.github.io/Punjab-legislative/members.html) across five general elections since 2002. See the [source and methodology notes](docs/history.md#public-member-lookup) for election coverage, by-elections and the 2022 Assembly handbook. The question finder also supports portfolio searches and optional name matching.
+
 ## Run the project
 
 Use Python 3.12 from the repository root.

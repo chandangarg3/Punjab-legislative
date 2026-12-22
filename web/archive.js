@@ -161,6 +161,10 @@ function yearRow(r) {
     const count=questions.filter(q=>list.some(d=>d.id===q.source_id && d.sha256===q.sha256)).length;
     counts.push(count ? internal('questions.html?year='+y,String(count)) : '—');
   }
+  if(!loaded){
+    counts.push(terms.includes(y)?internal('members.html#year='+y,say('Election results','ਚੋਣ ਨਤੀਜੇ')):'—');
+    counts.push(list.some(d=>d.sections.starred)?internal('questions.html#date='+y,say('Search reports','ਰਿਪੋਰਟਾਂ ਖੋਜੋ')):'—');
+  }
   return [String(y),...counts,links];
 }
 function row(r) {
@@ -176,7 +180,7 @@ function columns() {
     members:[say('Member','ਮੈਂਬਰ'),say('Constituency','ਹਲਕਾ'),say('Party','ਪਾਰਟੀ'),say('Election','ਚੋਣ'),source],
     sessions:[t('sessions'),t('starred'),t('unstarred'),say('Answered¹','ਜਵਾਬ¹'),say('Starred / unstarred','ਤਾਰੇ ਨਾਲ / ਬਿਨਾਂ'),source],
     acts:[title,say('Catalogue / Gazette year','ਸੂਚੀ / ਗਜ਼ਟ ਦਾ ਸਾਲ'),source],bills:[title,say('Introduced','ਪੇਸ਼'),say('Passed','ਪਾਸ'),source],
-    yearsTab:[year,...(loaded?[t('members'),t('sessions'),t('bills'),t('acts'),t('questions')]:[]),say('Sitting documents','ਬੈਠਕ ਦੇ ਦਸਤਾਵੇਜ਼')]
+    yearsTab:[year,...(loaded?[t('members'),t('sessions'),t('bills'),t('acts'),t('questions')]:[t('members'),t('questions')]),say('Sitting documents','ਬੈਠਕ ਦੇ ਦਸਤਾਵੇਜ਼')]
   }[tab];
 }
 function download(rows) {
