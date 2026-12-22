@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Local PDF search · Punjab Legislative</title>
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="reader.css">
+<link rel="icon" href="mark.svg">
+<script type="module" src="reader.mjs"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="mark.svg" width="35" alt="">Punjab Legislative</a>
+<a id="back" href="questions.html">← Questions</a><button id="language">ਪੰਜਾਬੀ</button>
+</div></header>
+<main class="wrap">
+<div class="kicker" id="kicker">Private research</div>
+<h1 id="title">Search your PDFs</h1>
+<p id="description"></p>
+<section id="start">
+<div><h2 id="offer"></h2><p id="explain"></p></div>
+<div class="picker"><input type="file" accept="application/pdf,.pdf" multiple hidden id="picker">
+<button class="primary" id="pick" disabled>Choose PDFs</button>
+<input type="file" webkitdirectory multiple hidden id="folder"><button id="browse" disabled>Choose folder</button></div>
+</section>
+<p id="receiptHelp" class="help"></p>
+<div id="actions"><span id="progress" role="status"></span><button id="stop" hidden></button><button id="clear" hidden></button></div>
+<div class="tools" role="search"><label class="search"><input id="query" type="search"></label>
+<select id="year"></select><select id="type"></select><button id="reset"></button></div>
+<div class="heading"><h2 id="fileCount"></h2><button id="export" disabled></button></div>
+<p class="help" id="help"></p>
+<div id="results"></div>
+<footer><p id="credits"></p><a href="pdfjs/LICENSE" download="PDFjs-LICENSE.txt">PDF.js 6.5.438 · Apache 2.0</a></footer>
+</main>
+</body>
+</html>
